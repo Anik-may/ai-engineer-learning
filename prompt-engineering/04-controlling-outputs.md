@@ -14,31 +14,7 @@ Roadmap nodes:
 
 ## Structured outputs
 
-Code reads the output → ask for structure, not prose. Three levels, weakest to strongest:
-
-| Level | How | Guarantee |
-| --- | --- | --- |
-| 1. Prompt only | "Return JSON with keys `name`, `email`" + example | Usually valid, sometimes not |
-| 2. Prefill / tags | Start the assistant reply with `{`, or ask for `<json>...</json>` | Better, not guaranteed |
-| 3. Native structured output | Pass a JSON Schema to the API's structured-output mode, or a tool's `input_schema` | Constrained to the schema |
-
-Use level 3 whenever supported.
-
-### JSON Schema example
-
-```json
-{
-  "type": "object",
-  "properties": {
-    "category": { "type": "string", "enum": ["billing", "bug", "account", "other"] },
-    "urgency":  { "type": "string", "enum": ["low", "medium", "high"] },
-    "summary":  { "type": "string", "maxLength": 200 },
-    "needs_human": { "type": "boolean" }
-  },
-  "required": ["category", "urgency", "summary", "needs_human"],
-  "additionalProperties": false
-}
-```
+A **structured output** is a reply in a fixed format that code can read, usually JSON, instead of free-flowing sentences.
 
 ### Pydantic pattern (Python)
 
@@ -65,60 +41,17 @@ Tips:
 
 ## Output limits
 
-| Lever | What it does | Use it for |
-| --- | --- | --- |
-| `max_tokens` | Hard cap on generated tokens; output cut at the limit | Cost and latency ceilings, not style |
-| Length instruction | "3 bullets", "under 80 words" | Shaping actual length |
-| Stop sequences | Stops when this string appears | Ending at `</answer>` or `\nUser:` |
-| Format examples | Show the wanted length | Most reliable length control |
+This section is about a **normal text reply**, where the model answers in plain sentences and you are not using a structured (JSON / Pydantic) output.
 
-Rules:
+There are four ways to control how long that reply is. They do different jobs.
 
-- `max_tokens` cuts **mid-sentence**; doesn't make answers shorter. Always check the stop reason (e.g. `max_tokens` or `length`) and handle truncation.
-- Word counts are approximate. Models count "bullets", "sentences", "paragraphs" better than words.
-- Reasoning models count thinking tokens against the budget. Leave room or the visible answer is empty.
+- **Length instruction.** Say the length you want in the prompt, such as "answer in 3 bullets" or "under 80 words". This is the normal way to get a shorter or longer reply.
+- **Examples.** Show one or two sample replies of the length you want. The model copies their length. This is the most reliable way.
+- **`max_tokens`.** An API setting for the largest number of tokens the model may write. When the reply reaches that number, it is cut off, even in the middle of a sentence. Use it as a safety limit on cost and waiting time, not as a way to get short answers.
+- **Stop sequences.** An API setting where you give a piece of text, such as `</answer>`. The model stops writing as soon as it produces that text. Use it to end the reply at an exact point.
 
-## API parameters
+Three things to watch for:
 
-### Temperature
-
-Controls randomness by scaling token probabilities before sampling.
-
-| Value | Behaviour | Use for |
-| --- | --- | --- |
-| 0 to 0.3 | Focused, repeatable | Extraction, classification, code, maths |
-| 0.5 to 0.8 | Balanced | Chat, summaries, explanations |
-| 0.9 and up | Varied, creative, riskier | Brainstorming, fiction, many candidates |
-
-Temperature 0 is **not** fully deterministic: hardware and batching cause small differences.
-
-### Top-p (nucleus) and top-k
-
-- **Top-k:** sample from the k most likely tokens.
-- **Top-p:** sample from the smallest token set whose probabilities sum to ≥ p (e.g. 0.9).
-
-Change **either temperature or top-p, not both**. Some newer models reject both or ignore one. Default top-p is fine for most work.
-
-### Stop sequences
-
-```python
-stop_sequences=["</answer>", "\n\nHuman:"]
-```
-
-End generation exactly where the parser expects. Stop string usually **not** included in output.
-
-### Repetition controls (frequency and presence penalty)
-
-- **Frequency penalty:** lowers a token's chance in proportion to how often it appeared → less word-level repetition.
-- **Presence penalty:** flat penalty once a token appeared at all → pushes towards new topics.
-
-Typical range 0 to 1. High penalty damages code and structured output (they need repeated tokens). Not every provider offers these.
-
-### Quick presets
-
-```
-Extraction / JSON:   temperature 0,   native schema, stop at closing tag
-Support chat:        temperature 0.3-0.5, max_tokens ~500
-Brainstorm:          temperature 0.9, ask for 10 ideas, then filter
-Self-consistency:    temperature 0.7, n=5, vote
-```
+- **`max_tokens` does not make the model write less.** The model does not plan around the limit. It writes as usual and the reply is chopped when the limit is hit. Every API reply includes a *stop reason* that says why the model stopped. If it says `max_tokens` (or `length` on some APIs), the reply was cut off, so your code should check for it and retry with a higher limit or tell the user.
+- **Word counts are not exact.** Ask for "under 80 words" and you may get 95. Models are better at counting bullets, sentences and paragraphs, so ask for "3 sentences" when the length matters.
+- **Reasoning models spend tokens on thinking.** The private thinking counts toward `max_tokens` too. If the limit is too low, the model uses all of it on thinking and the reply you see is empty. Set the limit high enough for both the thinking and the answer.
