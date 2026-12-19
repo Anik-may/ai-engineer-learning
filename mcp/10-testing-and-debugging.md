@@ -2,8 +2,12 @@
 
 ## The MCP Inspector
 
-The official tool for trying a server by hand: list tools, call them, read
-resources, see raw messages.
+Official tool for trying a server by hand:
+
+- list tools,
+- call them,
+- read resources,
+- see raw messages.
 
 ```bash
 uv run mcp dev server.py      # needs npx on your PATH
@@ -11,17 +15,16 @@ uv run mcp dev server.py      # needs npx on your PATH
 
 For every tool, check:
 
-1. Are the name and description clear?
-2. Is the input schema what you meant (types, required fields)?
-3. Does a good call return text and structured content?
-4. Does a bad call return a helpful error?
+1. **Name and description** clear?
+2. **Input schema** as meant (types, required fields)?
+3. **Good call** → text and structured content?
+4. **Bad call** → helpful error?
 
 Docs: https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector
 
 ## Unit tests: the in-memory client
 
-Pass the server object to `Client`. No subprocess, no network, but the full
-protocol still runs.
+Pass the server object to `Client` → no subprocess, no network, full protocol still runs.
 
 ```bash
 uv add --dev pytest
@@ -65,9 +68,7 @@ async def test_create_ticket_is_idempotent(client):
     assert first.structured_content == second.structured_content
 ```
 
-`raise_exceptions=True` shows real errors from outside the tool body instead
-of "Internal server error". Use it in tests only. Auth is skipped in memory,
-so test auth over HTTP.
+`raise_exceptions=True` → real errors from outside the tool body instead of "Internal server error". **Tests only.** Auth skipped in memory → test auth over HTTP.
 
 ## What to test
 
@@ -80,9 +81,7 @@ so test auth over HTTP.
 | Limits | Too-big input, huge result, slow upstream |
 | **With a model** | Dataset: does the model pick the right tool with the right arguments? |
 
-The last row matters most and people skip it. A tool can work when you call
-it and still fail because the model misreads its description. Measure tool
-selection accuracy with your LangSmith or Langfuse dataset.
+**Last row matters most, and gets skipped.** A tool can work when you call it yet fail because the model misreads its description → measure tool selection accuracy with your LangSmith or Langfuse dataset.
 
 ## Debugging
 
@@ -102,21 +101,16 @@ selection accuracy with your LangSmith or Langfuse dataset.
 
 ## Observability
 
-- Log one line per tool call: tool, caller, time taken, success, error type.
-- Pass the OpenTelemetry trace context in `_meta` (`traceparent`), so one
-  trace covers the agent and the server.
-- In your agent, MCP tool calls already show up in LangSmith or Langfuse as
-  tool runs.
+- **One log line per tool call**: tool, caller, time taken, success, error type.
+- **OpenTelemetry trace context in `_meta`** (`traceparent`) → one trace covers agent and server.
+- MCP tool calls already appear in LangSmith or Langfuse as tool runs.
 
 ## Load testing
 
-Before going live, measure latency and error rate at the load you expect,
-and check that rate limits work. The Inspector docs have a load-testing
-guide.
+Before going live: measure latency and error rate at expected load; check rate limits work. Inspector docs have a load-testing guide.
 
 ## Exercise
 
 1. Write the tests above for your server.
 2. Add `print()` to a stdio server, watch it break, then fix it.
-3. Build a 20-example dataset of user requests with the expected tool.
-   Measure how often your agent picks the right one.
+3. Build a 20-example dataset of user requests with the expected tool. Measure how often your agent picks the right one.

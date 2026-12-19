@@ -21,13 +21,11 @@ def assistant(question: str) -> str:
     return call_model(build_messages(question, docs))
 ```
 
-A decorated function called inside another decorated function becomes a child
-observation. Function arguments are recorded as input and the return value as
-output.
+**Nesting**: decorated function called inside another → child observation. Arguments → input; return value → output.
 
 ### 2. Context managers (Verified)
 
-Use these when a step is not a whole function.
+For steps that aren't a whole function.
 
 ```python
 from langfuse import get_client
@@ -47,7 +45,7 @@ with langfuse.start_as_current_observation(as_type="span", name="process-request
 
 ### 3. Manual observations (Verified)
 
-When start and end happen in different places:
+Start and end in different places:
 
 ```python
 child = parent.start_observation(name="manual-step", as_type="generation")
@@ -58,10 +56,19 @@ child.end()          # From memory: manual observations must be ended explicitly
 
 ## Observation types
 
-Set with `as_type`. From memory the list includes `span`, `generation`,
-`tool`, `agent`, `chain`, `retriever`, `embedding`, `evaluator` and
-`guardrail`. Check the "observation types" page. The type controls how the UI
-shows the step; `generation` is the one with model, token and cost fields.
+Set with `as_type`. From memory:
+
+- `span`
+- `generation`
+- `tool`
+- `agent`
+- `chain`
+- `retriever`
+- `embedding`
+- `evaluator`
+- `guardrail`
+
+Check the "observation types" page. **Type** → how the UI shows the step; `generation` has model, token and cost fields.
 
 ## User, session, tags, metadata (Verified)
 
@@ -77,8 +84,7 @@ with propagate_attributes(
     assistant("Where is my order?")
 ```
 
-Everything created inside the block carries these attributes. `session_id`
-groups traces into one conversation in the Sessions view.
+Everything inside the block carries these attributes. **`session_id`** → traces grouped into one conversation in the Sessions view.
 
 ## Updating the current observation (Verified)
 
@@ -87,27 +93,23 @@ langfuse.update_current_span(metadata={"step1_complete": True})
 langfuse.update_current_generation(...)      # named in the docs; check arguments
 ```
 
-The trace's own input and output come from its root observation, so set them
-by calling `.update(input=..., output=...)` on the root.
+**Trace input/output** come from the root observation → set via `.update(input=..., output=...)` on the root.
 
 ## Tokens and cost
 
-- If you pass `model` and `usage_details` on a generation, Langfuse computes
-  cost from its model price table.
-- For models it does not know, add a custom model price in project settings
-  or pass cost details yourself (From memory: `cost_details={...}`).
-- Provider wrappers and framework integrations fill these in automatically.
+- **`model` + `usage_details`** on a generation → cost from Langfuse's model price table.
+- **Unknown models** → custom model price in project settings, or pass cost yourself (From memory: `cost_details={...}`).
+- **Provider wrappers / framework integrations** → filled in automatically.
 
 ## Provider integrations (From memory)
 
-There is a drop-in OpenAI wrapper:
+Drop-in **OpenAI wrapper**:
 
 ```python
 from langfuse.openai import openai     # use this instead of `import openai`
 ```
 
-Because the SDK is built on OpenTelemetry, any OpenTelemetry instrumentation
-for LLM libraries can also send spans to Langfuse.
+SDK is built on **OpenTelemetry** → any OTel instrumentation for LLM libraries can send spans to Langfuse.
 
 ## Flushing and shutdown (Verified)
 
@@ -115,17 +117,20 @@ for LLM libraries can also send spans to Langfuse.
 langfuse.flush()        # block until queued events are sent
 ```
 
-Call it at the end of scripts, tests, Celery tasks and serverless handlers.
+Call at the end of:
+
+- scripts
+- tests
+- Celery tasks
+- serverless handlers
 
 ## Masking personal data (From memory)
 
-The client accepts a `mask` function applied to inputs and outputs before
-they leave your process. Use it to redact phone numbers, emails and tokens.
-Confirm the parameter name in the SDK reference.
+Client accepts a **`mask`** function, applied to inputs/outputs before they leave your process → redact phone numbers, emails, tokens. Confirm parameter name in the SDK reference.
 
 ## Reading a trace
 
-Same questions as in LangSmith:
+Same questions as LangSmith:
 
 1. Where did the wrong text first appear?
 2. Was the answer in the retrieved documents?

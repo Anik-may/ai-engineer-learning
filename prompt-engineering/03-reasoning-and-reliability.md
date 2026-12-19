@@ -10,14 +10,14 @@ Roadmap nodes:
 
 ## Why reasoning prompts work
 
-A model produces one token at a time. If it has to give the answer immediately, all the "thinking" must happen inside that single token. When it writes the steps first, each step becomes context for the next one, so the model has more computation and a scratchpad. This helps most with:
+Models produce one token at a time. Answer immediately → all "thinking" happens in that single token. Steps first → each step is context for the next: more computation plus a scratchpad. Helps most with:
 
 - maths
 - logic
 - multi-step planning
 - problems with several constraints
 
-It helps little with simple lookups or creative writing.
+Little help for simple lookups or creative writing.
 
 ## Chain of Thought (CoT)
 
@@ -32,7 +32,7 @@ Think step by step, then give the final answer on the last line as "Answer: $X".
 
 ### Few-shot CoT
 
-Show worked examples that include the reasoning:
+Worked examples including the reasoning:
 
 ```
 Q: Tom has 5 apples, gives away 2, buys 4. How many?
@@ -49,29 +49,29 @@ Work through the problem in <thinking> tags.
 Then give only the final result in <answer> tags.
 ```
 
-Your code reads `<answer>` and logs `<thinking>` for debugging.
+Code reads `<answer>`, logs `<thinking>` for debugging.
 
 ### CoT and reasoning models
 
-Reasoning models (and models with "extended thinking" turned on) already reason internally before they answer. With these models:
+Reasoning models (and "extended thinking" on) already reason internally. With them:
 
-- Don't write long step-by-step scripts. A high-level instruction such as "think carefully about edge cases" often works better than telling the model each step.
-- Control depth with the **effort / thinking budget** setting (file 05), not with prompt text.
-- Few-shot examples of *how* to reason still help, but don't over-specify the steps.
+- **No long step-by-step scripts.** High-level "think carefully about edge cases" often beats dictating each step.
+- **Depth** → **effort / thinking budget** setting (file 05), not prompt text.
+- **Few-shot examples** of *how* to reason still help; don't over-specify steps.
 
 ### CoT pitfalls
 
-- **Cost and latency:** more output tokens means more cost and a slower response.
-- **Unfaithful reasoning:** the written steps aren't always the real reason for the answer. Don't use the steps as an explanation in high-stakes cases.
-- **Leaking reasoning to users:** keep the reasoning in tags and strip it out before you show the answer.
+- **Cost and latency:** more output tokens → more cost, slower.
+- **Unfaithful reasoning:** written steps aren't always the real reason. Don't use them as explanation in high-stakes cases.
+- **Leaking reasoning to users:** keep it in tags, strip before showing.
 
 ## Tree of Thoughts (ToT)
 
-CoT follows one line of reasoning. ToT works like a search algorithm:
+CoT = one line of reasoning. ToT = search algorithm:
 
-- it explores **several branches**
-- it scores them
-- it continues with the best ones
+- explore **several branches**
+- score them
+- continue with the best
 
 ```
 Step 1  Generate 3 different approaches to the problem.
@@ -80,19 +80,19 @@ Step 3  Expand the best 1 to 2 approaches one more step.
 Step 4  Repeat until solved; backtrack if a branch dead-ends.
 ```
 
-You can do this in one prompt ("imagine three experts each write one step, share it, and drop out if they are wrong"), but real ToT is **code-driven**. Your program:
+Possible in one prompt ("imagine three experts each write one step, share it, and drop out if they are wrong"), but real ToT is **code-driven**. Your program:
 
 - calls the model to propose next steps
-- calls it again to evaluate them
-- keeps the frontier of the best branches
+- calls again to evaluate them
+- keeps the frontier of best branches
 
-When to use it:
+Use for:
 
 - puzzles
 - planning
 - design choices where an early wrong step is costly
 
-It's expensive, so for most tasks CoT plus self-consistency is enough.
+Expensive; for most tasks CoT + self-consistency is enough.
 
 ## Self-consistency
 
@@ -106,13 +106,13 @@ final = Counter(answers).most_common(1)[0][0]
 agreement = Counter(answers).most_common(1)[0][1] / len(answers)
 ```
 
-The **agreement rate** is a free confidence signal: 5/5 means the answer is probably right, while 2/5 means you should flag it or escalate.
+**Agreement rate** = free confidence signal: 5/5 → probably right; 2/5 → flag or escalate.
 
-It only works when answers can be compared (numbers, labels, short facts). For free text, ask a model to pick the most consistent answer instead.
+Only for comparable answers (numbers, labels, short facts). Free text → ask a model to pick the most consistent answer.
 
 ## Self-evaluation (self-critique)
 
-The model checks its own output in a second pass:
+Model checks its own output in a second pass:
 
 ```
 Here is a draft answer in <draft>.
@@ -124,19 +124,19 @@ Check it against the question and the sources in <docs>:
 
 Patterns:
 
-- **Generate, then critique, then revise** (one or two rounds). Gains flatten quickly.
-- **Verification questions:** the model writes fact-check questions about its draft, answers them independently, then fixes the draft (Chain-of-Verification).
-- **Use a separate call** for critique. In the same call the model tends to approve its own work.
+- **Generate → critique → revise** (one or two rounds). Gains flatten quickly.
+- **Verification questions:** model writes fact-check questions about its draft, answers them independently, fixes the draft (Chain-of-Verification).
+- **Separate call** for critique. Same call → model approves its own work.
 
 ## Other reliability tools
 
 | Technique | Idea |
 | --- | --- |
-| Prompt ensembling | Run several *different* prompts (different wording or examples) and vote |
-| Calibration | Ask for a confidence score, then check on an eval set whether "80% confident" means right 80% of the time |
-| Least-to-most | Ask the model to break the problem into sub-questions, then solve them in order |
-| Step-back prompting | First ask the general principle ("what physics law applies?"), then solve the specific case |
-| Debiasing | Balance example labels, shuffle the example order, tell the model not to rely on stereotypes |
+| Prompt ensembling | Several *different* prompts (wording or examples), then vote |
+| Calibration | Ask for confidence; check on an eval set that "80% confident" = right 80% of the time |
+| Least-to-most | Break problem into sub-questions, solve in order |
+| Step-back prompting | Ask the general principle first ("what physics law applies?"), then the specific case |
+| Debiasing | Balance example labels, shuffle order, tell model not to rely on stereotypes |
 
 ## Choosing
 

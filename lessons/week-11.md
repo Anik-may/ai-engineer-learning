@@ -4,19 +4,16 @@ General knowledge; check action versions and AWS docs before copying.
 
 ## Goal
 
-Every push tests the code, runs a small evaluation, builds the image and
-deploys it, with no manual steps.
+Every push → tests, small evaluation, image build, deploy. No manual steps.
 
 ## Concepts
 
-- **CI** (continuous integration): on every change, lint, test and build.
-- **CD** (continuous delivery or deployment): the tested build goes to an
-  environment automatically.
-- **Workflow → job → step**: a workflow file holds jobs; jobs hold steps.
-- **Runner**: the machine that executes a job.
+- **CI** (continuous integration): lint, test, build on every change.
+- **CD** (continuous delivery/deployment): tested build goes to an environment automatically.
+- **Workflow → job → step**: workflow file holds jobs; jobs hold steps.
+- **Runner**: machine that executes a job.
 - **Secrets**: encrypted values available to workflows.
-- **Environments**: named targets (staging, production) with their own
-  secrets and optional manual approval.
+- **Environments**: named targets (staging, production) with own secrets and optional manual approval.
 
 ## A pipeline for an AI service
 
@@ -94,28 +91,25 @@ jobs:
 
 ## Log in to AWS without stored keys
 
-Use **OIDC**: GitHub proves its identity to AWS and assumes a role for the
-length of the job. No long-lived access keys in GitHub secrets. The role's
-trust policy should allow only your repository and branch.
+**OIDC**: GitHub proves its identity to AWS and assumes a role for the job's duration → no long-lived access keys in GitHub secrets. Role trust policy → only your repository and branch.
 
 ## Good practice
 
 | Practice | Why |
 | --- | --- |
-| Tag images with the commit SHA | You always know what is running; rollback is redeploying an old tag |
-| Run evals on a small smoke set in PRs | Fast and cheap |
-| Run the full set nightly | Catches slow regressions |
+| Tag images with the commit SHA | Always know what runs; rollback = redeploy an old tag |
+| Evals on a small smoke set in PRs | Fast and cheap |
+| Full set nightly | Catches slow regressions |
 | Fail the build on a score threshold | Quality gate |
 | Cache dependencies | Faster runs |
 | Protect `main`; require checks to pass | No untested code reaches production |
-| Manual approval for production | A human sees the eval report first |
+| Manual approval for production | Human sees the eval report first |
 | Separate staging and production secrets | Limits blast radius |
 
 ## Rolling back
 
-Redeploy the previous image tag. Practise it once so you know it works.
-Prompts stored in LangSmith or Langfuse roll back by moving a label, with no
-deploy.
+- **Code** → redeploy the previous image tag. Practise once.
+- **Prompts** in LangSmith or Langfuse → move a label, no deploy.
 
 ## Do
 
@@ -128,9 +122,9 @@ deploy.
 
 ## Checkpoint
 
-- [ ] A push to `main` produces a new image in ECR automatically.
-- [ ] A failing test or eval blocks the deploy.
-- [ ] No AWS keys are stored in GitHub.
+- [ ] Push to `main` → new image in ECR automatically.
+- [ ] Failing test or eval blocks the deploy.
+- [ ] No AWS keys stored in GitHub.
 
 ## Interview questions
 

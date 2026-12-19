@@ -4,8 +4,7 @@ General knowledge; confirm AWS and LiteLLM details in current docs.
 
 ## Goal
 
-Project 3 is live on AWS: one API in front of several model providers with
-routing, fallback, caching and cost tracking.
+Project 3 live on AWS: one API in front of several model providers with routing, fallback, caching and cost tracking.
 
 ## Target architecture
 
@@ -26,48 +25,42 @@ Model providers (two or more)
 
 | Term | Meaning |
 | --- | --- |
-| Cluster | A group of services |
+| Cluster | Group of services |
 | Task definition | Blueprint: image, CPU, memory, env, secrets, roles |
-| Task | A running copy of the task definition |
-| Service | Keeps N tasks running and connects them to the load balancer |
-| Fargate | AWS runs the machines; you only define tasks |
+| Task | Running copy of the task definition |
+| Service | Keeps N tasks running, connects them to the load balancer |
+| Fargate | AWS runs the machines; you define tasks |
 
 ## Gateway features
 
 | Feature | Detail |
 | --- | --- |
-| Unified API | One request format; the gateway translates per provider |
-| Virtual keys | Each app or tenant gets its own key; provider keys stay in the gateway |
-| Routing | Model alias such as `fast` or `smart` mapped to real models |
-| Fallback | On error or timeout, try the next provider |
+| Unified API | One request format; gateway translates per provider |
+| Virtual keys | Own key per app/tenant; provider keys stay in the gateway |
+| Routing | Aliases like `fast` or `smart` → real models |
+| Fallback | On error or timeout, next provider |
 | Retries | Exponential backoff with jitter on 429 and 5xx |
 | Caching | Exact-match in Redis, tenant in the key |
 | Rate limits | Requests and tokens per minute, per key |
 | Budgets | Stop or alert when a tenant exceeds spend |
-| Usage log | Tenant, model, tokens, cost, latency, status per request |
-| Streaming | Pass tokens through without buffering |
+| Usage log | Per request: tenant, model, tokens, cost, latency, status |
+| Streaming | Pass tokens through, no buffering |
 
-Build it on LiteLLM (it provides most of this) or write a thin FastAPI
-service yourself to learn the internals. Doing the second for one provider
-pair teaches more and is easier to explain in interviews.
+Build on **LiteLLM** (provides most of this) or a thin **FastAPI** service to learn internals. The second, for one provider pair, teaches more and is easier to explain in interviews.
 
 ## Streaming through a load balancer
 
-- Use server-sent events and disable proxy buffering.
-- Raise the load balancer idle timeout above your longest response.
-- Measure time to first token separately from total time.
+- **Server-sent events**; disable proxy buffering.
+- **Idle timeout** above your longest response.
+- **Time to first token** measured separately from total time.
 
 ## Secrets
 
-Reference Secrets Manager entries in the task definition so they are
-injected as environment variables at start. Give the task's execution role
-permission to read only those secrets.
+Reference Secrets Manager entries in the task definition → injected as env vars at start. Execution role may read **only those secrets**.
 
 ## Infrastructure as code
 
-Define the stack in Terraform or AWS CDK instead of clicking in the console.
-Even a small Terraform file for the service, load balancer and security
-groups is worth showing in the repository.
+**Terraform** or **AWS CDK**, not console clicks. Even a small Terraform file for service, load balancer and security groups is worth showing in the repo.
 
 ## Do
 
@@ -78,8 +71,7 @@ groups is worth showing in the repository.
 5. Deploy to ECS Fargate behind a load balancer with HTTPS.
 6. Point project 1 at the gateway instead of calling providers directly.
 7. Write Terraform or CDK for the service.
-8. Record: p95 latency added by the gateway, cache hit rate, cost per
-   1,000 requests by alias.
+8. Record: p95 latency added by the gateway, cache hit rate, cost per 1,000 requests by alias.
 
 ## Checkpoint
 

@@ -12,7 +12,7 @@ Roadmap nodes, under **Managing Context**:
 
 ## Grounding
 
-Grounding ties the answer to supplied sources. It's the simplest way to cut down hallucinations and the base of every RAG app.
+Grounding ties the answer to supplied sources. Simplest hallucination cut; base of every RAG app.
 
 ```xml
 <documents>
@@ -28,15 +28,15 @@ Answer the question using ONLY the documents above.
 <question>{{question}}</question>
 ```
 
-Stronger variant: **quote first, then answer**. The model extracts the relevant quotes into `<quotes>`, then answers only from those quotes. This makes unsupported claims easy to spot.
+Stronger: **quote first, then answer**. Model extracts relevant quotes into `<quotes>`, answers only from them → unsupported claims easy to spot.
 
 ## Classic RAG vs agentic search vs just-in-time
 
 | Approach | How it works | Good for | Weakness |
 | --- | --- | --- | --- |
-| **Pre-retrieval (classic RAG)** | Embed the query, fetch the top-k chunks, put them in the prompt *before* the model runs | Q&A over a fixed knowledge base, low latency | One retrieval attempt. Bad chunks give bad answers |
-| **Agentic search** | The model gets search tools (grep, vector search, web, SQL) and decides what to search, reads results, and searches again | Complex questions, codebases, research | More calls, slower, needs step limits |
-| **Just-in-time (JIT) retrieval** | Keep lightweight **references** (file paths, ids, URLs) in context and load the full content only when needed | Large corpora, long-running agents | The model must know the references exist |
+| **Pre-retrieval (classic RAG)** | Embed query, fetch top-k chunks, put in prompt *before* the model runs | Q&A over a fixed knowledge base, low latency | One retrieval attempt; bad chunks → bad answers |
+| **Agentic search** | Model gets search tools (grep, vector search, web, SQL), decides what to search, reads, searches again | Complex questions, codebases, research | More calls, slower, needs step limits |
+| **Just-in-time (JIT) retrieval** | Lightweight **references** (file paths, ids, URLs) in context; load full content only when needed | Large corpora, long-running agents | Model must know the references exist |
 
 ### Agentic search prompt sketch
 
@@ -51,7 +51,7 @@ Strategy:
 
 ### JIT idea
 
-Instead of pasting 50 files into the context:
+Instead of pasting 50 files:
 
 ```
 <available_files>
@@ -62,19 +62,19 @@ src/billing/invoice.ts  (invoice generation, 540 lines)
 Use read_file(path) to open what you need.
 ```
 
-This is how coding agents work: they keep paths and names in context and read files only when needed.
+How coding agents work: paths and names in context, files read only when needed.
 
 ### Retrieval tuning checklist
 
-- Chunk along natural boundaries (headings, functions), not fixed character counts.
-- Store metadata (date, source, tenant, access level) and **filter** on it.
-- Use hybrid search (keyword + vector), then **rerank**.
-- Retrieve more than you need (k=20), rerank, and keep the best 3 to 5.
-- Measure retrieval separately from the answers (file 10).
+- **Chunk on natural boundaries** (headings, functions), not fixed character counts.
+- **Store metadata** (date, source, tenant, access level) and **filter** on it.
+- **Hybrid search** (keyword + vector), then **rerank**.
+- **Over-retrieve** (k=20), rerank, keep best 3 to 5.
+- **Measure retrieval** separately from answers (file 10).
 
 ## Memory and state
 
-The model is **stateless**: every call starts from zero. "Memory" is whatever your system writes down and loads back into context.
+Model is **stateless**: every call starts from zero. "Memory" = whatever your system writes down and loads back.
 
 | Type | Scope | Example | Storage |
 | --- | --- | --- | --- |
@@ -85,20 +85,20 @@ The model is **stateless**: every call starts from zero. "Memory" is whatever yo
 
 Memory rules:
 
-- **Write memories deliberately.** Store durable facts and preferences, not every message.
-- **Retrieve only memories relevant to the current request**, not the whole store.
-- **Date-stamp memories and allow corrections.** A stale or wrong memory is context poisoning that lasts across sessions.
-- **Let users see and delete** what is remembered (privacy).
-- For long tasks, have the agent keep a **progress file** so a fresh context can pick up where it stopped. It records:
+- **Write deliberately.** Durable facts and preferences, not every message.
+- **Retrieve only relevant memories**, not the whole store.
+- **Date-stamp, allow corrections.** Stale or wrong memory = context poisoning across sessions.
+- **Users can see and delete** what's remembered (privacy).
+- **Progress file** for long tasks → a fresh context resumes where it stopped. Records:
   - what's done
   - what's next
   - open questions
 
 ## CLAUDE.md and AGENTS.md
 
-These are **project memory files** that coding agents load automatically at the start of each session. `CLAUDE.md` is read by Claude Code, and `AGENTS.md` is an open convention read by many agents.
+**Project memory files** coding agents auto-load each session. `CLAUDE.md` → Claude Code; `AGENTS.md` → open convention, many agents.
 
-What to put in them:
+Contents:
 
 ```markdown
 # Project: invoice-service
@@ -121,11 +121,11 @@ What to put in them:
 
 Rules:
 
-- **Short and high-signal.** It's loaded on every session, so every line costs tokens and attention.
-- Include what the agent **can't infer** from the code:
+- **Short, high-signal.** Loaded every session → every line costs tokens and attention.
+- **What the agent can't infer** from code:
   - commands
   - conventions
   - traps
-- Don't duplicate the README or describe obvious structure.
-- Update it when the agent makes the same mistake twice.
-- Nested files (for example `frontend/CLAUDE.md`) let you scope rules to one part of the repo.
+- **Don't duplicate** the README or describe obvious structure.
+- **Update** when the agent repeats a mistake twice.
+- **Nested files** (e.g. `frontend/CLAUDE.md`) scope rules to part of the repo.

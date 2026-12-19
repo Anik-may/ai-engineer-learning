@@ -4,8 +4,7 @@ General knowledge; confirm tool versions in their docs.
 
 ## Goal
 
-Turn your project into production-quality images and a one-command local
-stack.
+Production-quality images and a one-command local stack.
 
 ## A good Python Dockerfile
 
@@ -30,25 +29,30 @@ HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request;url
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-Why each choice:
+Why:
 
 | Choice | Reason |
 | --- | --- |
 | Multi-stage build | Smaller image, no build tools in production |
-| Slim base image | Smaller and fewer vulnerabilities |
-| Copy lock file before code | Dependency layer is cached between builds |
-| Non-root user | Limits damage if the container is compromised |
+| Slim base image | Smaller, fewer vulnerabilities |
+| Copy lock file before code | Dependency layer cached between builds |
+| Non-root user | Limits damage if compromised |
 | `PYTHONUNBUFFERED=1` | Logs appear immediately |
-| Health check | Orchestrator can restart a dead container |
+| Health check | Orchestrator restarts a dead container |
 | Pinned versions | Reproducible builds |
 
-Add a `.dockerignore`: `.git`, `.venv`, `__pycache__`, `.env`, `tests`,
-`data`.
+Add a `.dockerignore`:
+
+- `.git`
+- `.venv`
+- `__pycache__`
+- `.env`
+- `tests`
+- `data`
 
 ## Never bake secrets into an image
 
-Secrets come from environment variables injected at runtime (from Secrets
-Manager in AWS). Check with `docker history` that no key is in a layer.
+Secrets → environment variables injected at runtime (from Secrets Manager in AWS). Verify with `docker history` that no key is in a layer.
 
 ## Docker Compose for local development
 
@@ -86,27 +90,23 @@ volumes:
 
 ## The twelve-factor ideas that matter here
 
-1. Config in environment variables.
-2. Stateless processes; state in backing services.
-3. Logs to stdout as a stream.
-4. Same image in dev, staging and production; only config differs.
-5. Fast startup and graceful shutdown (handle SIGTERM, finish in-flight
-   requests, flush traces).
+1. **Config** in environment variables.
+2. **Stateless** processes; state in backing services.
+3. **Logs** to stdout as a stream.
+4. **Same image** in dev, staging, production; only config differs.
+5. **Fast startup, graceful shutdown** (handle SIGTERM, finish in-flight requests, flush traces).
 
 ## AI-specific points
 
-- Add `/health` (process alive) and `/ready` (database, vector store and
-  model provider reachable).
-- Streaming responses need a server and proxy that do not buffer.
-- Do not download models at container start in production; bake them into
-  the image or mount them.
-- Set timeouts on every outbound model call.
+- `/health` (process alive) and `/ready` (database, vector store, model provider reachable).
+- **Streaming** → server and proxy must not buffer.
+- **No model downloads at container start** in production → bake into the image or mount.
+- **Timeouts** on every outbound model call.
 
 ## Do
 
-1. Write the multi-stage Dockerfile for project 1. Record the image size
-   before and after.
-2. Run as non-root and confirm with `docker exec ... whoami`.
+1. Write the multi-stage Dockerfile for project 1. Record image size before and after.
+2. Run as non-root; confirm with `docker exec ... whoami`.
 3. Write the Compose file; `docker compose up` must bring up everything.
 4. Add `/health` and `/ready`.
 5. Scan the image for vulnerabilities (`docker scout` or `trivy`).
@@ -115,7 +115,7 @@ volumes:
 ## Checkpoint
 
 - [ ] `docker compose up` starts the whole stack from a clean clone.
-- [ ] Image under about 300 MB and runs as non-root.
+- [ ] Image under about 300 MB, runs as non-root.
 - [ ] No secrets in the image.
 - [ ] Image is in ECR.
 

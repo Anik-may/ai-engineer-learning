@@ -1,7 +1,6 @@
 # Langfuse 06: Self-Hosting
 
-Self-hosting is the main reason to choose Langfuse: traces contain customer
-messages, and some customers require that data stays on your infrastructure.
+**Main reason to choose Langfuse**: traces contain customer messages; some customers require data stays on your infrastructure.
 
 ## Local with Docker Compose (Verified)
 
@@ -11,10 +10,9 @@ cd langfuse
 docker compose up
 ```
 
-Open http://localhost:3000 and create the first user with **Sign up**. There
-is no default login.
+Open http://localhost:3000, create first user via **Sign up**. **No default login.**
 
-Then point your app at it:
+Point your app at it:
 
 ```bash
 LANGFUSE_BASE_URL="http://localhost:3000"
@@ -34,41 +32,38 @@ LANGFUSE_SECRET_KEY="sk-lf-..."
 | Redis | Queue and cache (From memory) |
 | `langfuse-ai-gateway` | Optional, beta, port 3031 (Verified) |
 
-Read `docker-compose.yml` for the exact list in your version.
+Exact list for your version: `docker-compose.yml`.
 
 ## Before exposing it to a network (Verified)
 
-Every sensitive line in `docker-compose.yml` is marked `# CHANGEME`. Replace
-all of them with long random values. This includes database passwords, the
-encryption key and the auth secret.
+Every sensitive line in `docker-compose.yml` is marked `# CHANGEME` → replace all with long random values, including:
+
+- database passwords
+- encryption key
+- auth secret
 
 ## Running it on a server (Verified)
 
-- Minimum for a VM: 4 cores, 16 GiB memory, about 100 GiB disk. Traces
-  accumulate, so watch disk usage.
-- Docker Compose has no high availability and no horizontal scaling. For that
-  the docs recommend Kubernetes (there is a Helm chart).
+- **VM minimum**: 4 cores, 16 GiB memory, ~100 GiB disk. Traces accumulate → watch disk.
+- **Docker Compose**: no high availability, no horizontal scaling. For that → Kubernetes (Helm chart exists).
 
 ## Production hardening checklist
 
-1. Put it behind HTTPS with a reverse proxy (Nginx or Caddy).
-2. Change every `CHANGEME` secret; store them in a secrets manager.
-3. Do not expose database, ClickHouse, Redis or MinIO ports publicly.
-4. Back up PostgreSQL and ClickHouse; test a restore.
-5. Use managed services where you can (managed Postgres, S3 instead of MinIO).
-6. Set data retention so disk does not fill.
-7. Restrict sign-up, or configure single sign-on.
-8. Monitor the containers and disk space.
-9. Pin an image version and upgrade deliberately; read upgrade notes.
+1. **HTTPS** via reverse proxy (Nginx or Caddy).
+2. **Secrets**: change every `CHANGEME`; store in a secrets manager.
+3. **Ports**: never expose database, ClickHouse, Redis, MinIO publicly.
+4. **Backups**: PostgreSQL and ClickHouse; test a restore.
+5. **Managed services** where possible (managed Postgres, S3 instead of MinIO).
+6. **Data retention** → disk doesn't fill.
+7. **Sign-up**: restrict, or configure SSO.
+8. **Monitor** containers and disk space.
+9. **Pin image version**, upgrade deliberately; read upgrade notes.
 
 ## Your app must survive Langfuse being down
 
-- The SDK sends in the background, so a slow or unreachable Langfuse does not
-  block requests.
-- Prompts are cached client-side, so the app keeps working with the last
-  fetched prompt.
-- Still wrap your own explicit calls (`create_score`, `get_prompt` on first
-  start) in error handling, and provide a fallback prompt.
+- **Background sending** → slow/unreachable Langfuse doesn't block requests.
+- **Client-side prompt cache** → app keeps last fetched prompt.
+- **Still** wrap explicit calls (`create_score`, `get_prompt` on first start) in error handling; provide a fallback prompt.
 
 ## Cloud or self-hosted?
 
@@ -84,5 +79,4 @@ encryption key and the auth secret.
 1. Run Langfuse locally with Docker Compose.
 2. Point your agent at it and confirm traces arrive.
 3. Stop the Langfuse containers and confirm your agent still answers.
-4. Write a one-page deployment plan for a 4-core VM: domain, HTTPS, secrets,
-   backups, retention.
+4. Write a one-page deployment plan for a 4-core VM: domain, HTTPS, secrets, backups, retention.

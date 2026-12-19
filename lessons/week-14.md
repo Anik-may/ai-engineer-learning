@@ -4,8 +4,7 @@ General knowledge.
 
 ## Goal
 
-Know within minutes when your service is slow, failing or expensive, and
-finish the phase 3 project.
+Know within minutes when the service is slow, failing or expensive; finish the phase 3 project.
 
 ## Three kinds of telemetry
 
@@ -24,14 +23,14 @@ finish the phase 3 project.
 | Errors | 5xx rate | Provider 429s and timeouts, tool failures, guardrail blocks, invalid structured output |
 | Saturation | CPU, memory | Rate-limit headroom, queue length |
 
-Add two that classic services do not have:
+Plus two classic services lack:
 
 - **Cost**: per request, per tenant, per day.
 - **Quality**: online evaluation scores and user feedback.
 
 ## Structured logging
 
-Log JSON, one event per line, with the same fields every time:
+JSON, one event per line, same fields every time:
 
 ```json
 {"ts":"2026-11-20T10:15:00Z","level":"info","event":"chat_completed",
@@ -40,16 +39,16 @@ Log JSON, one event per line, with the same fields every time:
  "latency_ms":1840,"ttft_ms":420,"cache_hit":false,"status":"ok"}
 ```
 
-Rules: never log secrets or full user messages in plain application logs;
-always include a request id and the trace id so you can jump to the trace.
+Rules:
+
+- **Never log** secrets or full user messages in plain app logs.
+- **Always include** request id and trace id → jump to the trace.
 
 ## Service level objectives
 
-- **SLI**: a measured indicator, for example "share of requests answered in
-  under 5 seconds".
-- **SLO**: the target, for example "95% over 30 days".
-- **Error budget**: what is left before you break the SLO. When it is nearly
-  spent, stop shipping features and fix reliability.
+- **SLI**: measured indicator, e.g. "share of requests answered in under 5 seconds".
+- **SLO**: the target, e.g. "95% over 30 days".
+- **Error budget**: what is left before breaking the SLO. Nearly spent → stop shipping features, fix reliability.
 
 Example SLOs for a support agent:
 
@@ -62,7 +61,7 @@ Example SLOs for a support agent:
 
 ## Alerts
 
-Alert on symptoms users feel, not on every cause.
+Alert on **symptoms users feel**, not every cause.
 
 | Alert | Condition |
 | --- | --- |
@@ -73,33 +72,36 @@ Alert on symptoms users feel, not on every cause.
 | Quality drop | Online groundedness below threshold for an hour |
 | Runaway agent | A run exceeds the step or token limit |
 
-Every alert needs an owner and a short runbook: what it means, first three
-things to check, how to mitigate.
+Every alert needs an **owner** and a short **runbook**: what it means, first three things to check, how to mitigate.
 
 ## Dashboards
 
-One screen, top to bottom: traffic, error rate, latency percentiles, time to
-first token, cost per hour, cache hit rate, fallback rate, quality score.
+One screen, top to bottom:
+
+- traffic
+- error rate
+- latency percentiles
+- time to first token
+- cost per hour
+- cache hit rate
+- fallback rate
+- quality score
 
 ## Do
 
 1. Emit structured JSON logs with request and trace ids.
 2. Publish custom metrics: latency, time to first token, tokens, cost.
 3. Build a CloudWatch (or Grafana) dashboard with the eight panels above.
-4. Create three alarms: error rate, p95 latency, cost spike. Send them to
-   email.
-5. Trigger each alarm on purpose and confirm the email arrives.
+4. Create three alarms: error rate, p95 latency, cost spike. Send to email.
+5. Trigger each alarm on purpose; confirm the email arrives.
 6. Write a one-page runbook for "high error rate".
 7. Write two SLOs in the README.
 
 ## Phase 3 wrap-up
 
-- README for project 3: architecture diagram, deployed URL, pipeline badge,
-  dashboard screenshot, cost and latency table, runbook link.
-- Add AWS, Docker, CI/CD, Kubernetes (basics) and monitoring to your CV with
-  the project link.
-- Write an English post: "Deploying an LLM gateway on AWS: what it cost and
-  what broke".
+- README for project 3: architecture diagram, deployed URL, pipeline badge, dashboard screenshot, cost and latency table, runbook link.
+- Add AWS, Docker, CI/CD, Kubernetes (basics) and monitoring to your CV with the project link.
+- Write an English post: "Deploying an LLM gateway on AWS: what it cost and what broke".
 - **Start applying to remote and overseas roles from next week.**
 
 ## Checkpoint
@@ -111,8 +113,7 @@ first token, cost per hour, cache hit rate, fallback rate, quality score.
 
 ## Interview questions
 
-1. Which metrics would you monitor for an LLM service that a normal API does
-   not have?
+1. Which metrics would you monitor for an LLM service that a normal API does not have?
 2. What is an error budget?
 3. Your p95 latency doubled overnight. How do you investigate?
 4. How do you detect a quality regression in production?

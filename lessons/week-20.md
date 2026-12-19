@@ -2,38 +2,37 @@
 
 ## Goal
 
-Project 4 is public and your CV shows model-level ML with evidence.
+Project 4 public; CV shows model-level ML with evidence.
 
 ## Publish the model
 
-1. Push the model to the Hugging Face Hub
-   (`trainer.push_to_hub()` or `huggingface-cli upload`).
-2. Write the **model card**. This is what reviewers read.
+1. Push the model to the Hugging Face Hub (`trainer.push_to_hub()` or `huggingface-cli upload`).
+2. Write the **model card**: what reviewers read.
 
 Model card sections:
 
 | Section | Content |
 | --- | --- |
-| Summary | One sentence: what it does and for which language |
+| Summary | One sentence: what it does, which language |
 | Intended use | The task; who should use it |
 | Out of scope | What it must not be used for |
 | Training data | Source, size, label definitions, how labels were verified |
 | Training procedure | Base model, method (full or LoRA), key hyperparameters |
 | Evaluation | Test-set metrics, confusion matrix, baseline comparison |
 | Limitations and bias | Where it fails: dialects, code-mixed text, short messages |
-| How to use | A five-line code example |
-| Licence | Yours, and compatible with the base model's |
+| How to use | Five-line code example |
+| Licence | Yours, compatible with the base model's |
 
 ## Publish the repository
 
 README:
 
 1. What and why, in three sentences.
-2. The comparison table from week 19.
-3. Dataset: how it was built and verified.
-4. How to reproduce: one command to train, one to evaluate.
+2. Comparison table from week 19.
+3. Dataset: how built and verified.
+4. Reproduce: one command to train, one to evaluate.
 5. Error analysis: three failure categories with examples.
-6. How to run the API with Docker.
+6. Running the API with Docker.
 7. Links: model on the Hub, dataset, blog post.
 
 Reproducibility checklist:
@@ -46,11 +45,13 @@ Reproducibility checklist:
 
 ## Connect it to project 1
 
-Use the classifier as the router in your RAG assistant or gateway: classify
-intent first, then choose the path (FAQ answer, order lookup tool, human
-handoff). Measure the cost saved compared with using an LLM call for routing.
-This turns two separate projects into one system and is a strong interview
-story.
+Use the classifier as the **router** in your RAG assistant or gateway: classify intent first, then choose the path:
+
+- FAQ answer
+- order lookup tool
+- human handoff
+
+Measure cost saved vs an LLM call for routing. Two projects → one system → strong interview story.
 
 ## Write the post
 
@@ -63,21 +64,20 @@ story.
 
 ## Update the CV
 
-Skills: add PyTorch, Hugging Face Transformers, fine-tuning (LoRA),
-quantization, model serving.
+Skills: add PyTorch, Hugging Face Transformers, fine-tuning (LoRA), quantization, model serving.
 
-Project entry, pattern to follow:
+Project entry pattern:
 
 > **Bangla intent classifier** | PyTorch, Hugging Face, ONNX, FastAPI
 > Fine-tuned a multilingual encoder on a 2,400-message dataset I built and
 > verified; reached X macro F1 against Y for a zero-shot API model, at Z ms
 > p95 on CPU and a fraction of the cost per 1,000 requests.
 
-Replace X, Y and Z with your measured numbers. Never estimate them.
+Replace X, Y, Z with **measured** numbers. Never estimate.
 
 ## Phase 4 self-test
 
-Answer each aloud in under two minutes, without notes:
+Answer each aloud, under two minutes, no notes:
 
 1. Walk through a training loop.
 2. What is attention?
@@ -90,7 +90,7 @@ Answer each aloud in under two minutes, without notes:
 9. What were your model's main failure cases?
 10. How would you serve it at scale?
 
-Any answer you cannot give means going back to that week's lesson.
+Can't answer → go back to that week's lesson.
 
 ## Checkpoint
 

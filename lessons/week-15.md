@@ -4,16 +4,16 @@ Phase 4 begins. General knowledge; these fundamentals are stable.
 
 ## Goal
 
-Write a training loop from scratch and explain every line.
+Write a training loop from scratch; explain every line.
 
 ## Ideas
 
 | Term | Meaning |
 | --- | --- |
-| Tensor | An n-dimensional array that can live on a GPU and track gradients |
-| Parameter | A number the model learns (weights and biases) |
+| Tensor | n-dimensional array; can live on a GPU and track gradients |
+| Parameter | Number the model learns (weights and biases) |
 | Forward pass | Compute predictions from inputs |
-| Loss | A number measuring how wrong the predictions are |
+| Loss | Number measuring how wrong predictions are |
 | Gradient | How the loss changes if a parameter changes slightly |
 | Backpropagation | Computing all gradients with the chain rule |
 | Optimiser | Rule for updating parameters from gradients (SGD, Adam, AdamW) |
@@ -62,38 +62,28 @@ for epoch in range(20):
     print(epoch, f"train_loss={loss.item():.3f} val_acc={correct/total:.3f}")
 ```
 
-The five lines in the inner loop (forward, loss, zero_grad, backward, step)
-are the whole of training. Everything else is bookkeeping.
+The five inner-loop lines (**forward, loss, zero_grad, backward, step**) are all of training. The rest is bookkeeping.
 
 ## Things to understand, not memorise
 
-- **Why non-linearity** (ReLU): without it, stacked linear layers collapse
-  into one linear layer.
-- **Why three splits**: train to learn, validation to tune, test to report
-  once at the end.
-- **Reading loss curves**: training loss falling while validation loss rises
-  means overfitting; both flat and high means underfitting or a learning
-  rate problem.
-- **Learning rate**: too high and loss explodes or bounces; too low and it
-  barely moves.
+- **Why non-linearity** (ReLU): without it, stacked linear layers collapse into one.
+- **Why three splits**: train to learn, validation to tune, test to report once at the end.
+- **Reading loss curves**: train loss falling + validation loss rising → overfitting; both flat and high → underfitting or learning-rate problem.
+- **Learning rate**: too high → loss explodes or bounces; too low → barely moves.
 - **Regularisation**: dropout, weight decay, early stopping, more data.
-- **`model.train()` and `model.eval()`**: switch layers such as dropout
-  between modes.
+- **`model.train()` and `model.eval()`**: switch layers such as dropout between modes.
 
 ## Do
 
-1. Run the loop above. Change the hidden size, the learning rate and remove
-   the ReLU; note what happens each time.
+1. Run the loop above. Change the hidden size, the learning rate, and remove the ReLU; note what happens each time.
 2. Plot training and validation loss per epoch.
-3. Train a small classifier on a real dataset (for example a sentiment set
-   with bag-of-words features).
+3. Train a small classifier on a real dataset (e.g. a sentiment set with bag-of-words features).
 4. Overfit on purpose with 20 training examples, then fix it.
 5. Save and load the model with `torch.save(model.state_dict(), ...)`.
 
 ## Resource
 
-Andrej Karpathy, "Neural Networks: Zero to Hero" (free videos). Watch the
-first two and code along.
+Andrej Karpathy, "Neural Networks: Zero to Hero" (free videos). Watch the first two; code along.
 
 ## Checkpoint
 

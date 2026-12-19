@@ -14,15 +14,15 @@ Roadmap nodes:
 
 ## Structured outputs
 
-If code reads the output, ask for a structure, not prose. There are three levels, from weakest to strongest:
+Code reads the output → ask for structure, not prose. Three levels, weakest to strongest:
 
 | Level | How | Guarantee |
 | --- | --- | --- |
-| 1. Prompt only | "Return JSON with keys `name`, `email`" plus an example | Usually valid, sometimes not |
-| 2. Prefill / tags | Start the assistant reply with `{`, or ask for `<json>...</json>` | Better, but still not guaranteed |
-| 3. Native structured output | Pass a JSON Schema to the API's structured-output mode, or a tool's `input_schema` | Output is constrained to the schema |
+| 1. Prompt only | "Return JSON with keys `name`, `email`" + example | Usually valid, sometimes not |
+| 2. Prefill / tags | Start the assistant reply with `{`, or ask for `<json>...</json>` | Better, not guaranteed |
+| 3. Native structured output | Pass a JSON Schema to the API's structured-output mode, or a tool's `input_schema` | Constrained to the schema |
 
-Use level 3 whenever the provider supports it.
+Use level 3 whenever supported.
 
 ### JSON Schema example
 
@@ -58,46 +58,46 @@ ticket = Ticket.model_validate_json(raw)  # validate what comes back
 
 Tips:
 
-- **Enums beat free text** for anything your code branches on.
-- **Add a `reasoning` field *before* the answer field** if you want CoT inside JSON. The model generates fields in order, so it reasons first and answers second.
-- Allow an escape value such as `"other"` or `"unknown"`. Without one, the model is forced into a wrong category.
-- **Always validate** on your side, even with native mode. The structure can be valid while the content is wrong (file 11, Output Validation).
+- **Enums beat free text** for anything code branches on.
+- **`reasoning` field *before* the answer field** for CoT inside JSON. Fields generate in order → reasons first, answers second.
+- **Escape value** like `"other"` or `"unknown"`. Without one → forced into a wrong category.
+- **Always validate** your side, even in native mode. Valid structure ≠ correct content (file 11, Output Validation).
 
 ## Output limits
 
 | Lever | What it does | Use it for |
 | --- | --- | --- |
-| `max_tokens` | A hard cap on generated tokens. Output is cut off at the limit | Cost and latency ceilings. Not a style control |
-| Length instruction | "3 bullets", "under 80 words" | Shaping the actual length |
-| Stop sequences | Generation stops when this string appears | Ending at `</answer>` or `\nUser:` |
-| Format examples | Show the length you want | The most reliable length control |
+| `max_tokens` | Hard cap on generated tokens; output cut at the limit | Cost and latency ceilings, not style |
+| Length instruction | "3 bullets", "under 80 words" | Shaping actual length |
+| Stop sequences | Stops when this string appears | Ending at `</answer>` or `\nUser:` |
+| Format examples | Show the wanted length | Most reliable length control |
 
 Rules:
 
-- `max_tokens` cuts the text **mid-sentence** and does not make answers shorter. Always check the stop reason (for example `max_tokens` or `length`) and handle truncated output.
-- Word counts are approximate. Models are better at counting "bullets", "sentences" or "paragraphs" than words.
-- Reasoning models count thinking tokens against the budget. Leave room, or the visible answer comes out empty.
+- `max_tokens` cuts **mid-sentence**; doesn't make answers shorter. Always check the stop reason (e.g. `max_tokens` or `length`) and handle truncation.
+- Word counts are approximate. Models count "bullets", "sentences", "paragraphs" better than words.
+- Reasoning models count thinking tokens against the budget. Leave room or the visible answer is empty.
 
 ## API parameters
 
 ### Temperature
 
-It controls randomness by scaling the token probabilities before sampling.
+Controls randomness by scaling token probabilities before sampling.
 
 | Value | Behaviour | Use for |
 | --- | --- | --- |
 | 0 to 0.3 | Focused, repeatable | Extraction, classification, code, maths |
 | 0.5 to 0.8 | Balanced | Chat, summaries, explanations |
-| 0.9 and up | Varied, creative, riskier | Brainstorming, fiction, generating many candidates |
+| 0.9 and up | Varied, creative, riskier | Brainstorming, fiction, many candidates |
 
-Temperature 0 is **not** fully deterministic: hardware and batching still cause small differences.
+Temperature 0 is **not** fully deterministic: hardware and batching cause small differences.
 
 ### Top-p (nucleus) and top-k
 
-- **Top-k:** sample only from the k most likely tokens.
-- **Top-p:** sample from the smallest set of tokens whose probabilities add up to at least p (for example 0.9).
+- **Top-k:** sample from the k most likely tokens.
+- **Top-p:** sample from the smallest token set whose probabilities sum to ≥ p (e.g. 0.9).
 
-Change **either temperature or top-p, not both**. Some newer models reject requests that set both, or ignore one of them. The default top-p is fine for most work.
+Change **either temperature or top-p, not both**. Some newer models reject both or ignore one. Default top-p is fine for most work.
 
 ### Stop sequences
 
@@ -105,14 +105,14 @@ Change **either temperature or top-p, not both**. Some newer models reject reque
 stop_sequences=["</answer>", "\n\nHuman:"]
 ```
 
-Use them to end generation exactly where your parser expects. The stop string itself is usually **not** included in the output.
+End generation exactly where the parser expects. Stop string usually **not** included in output.
 
 ### Repetition controls (frequency and presence penalty)
 
-- **Frequency penalty:** lowers a token's chance in proportion to how often it has already appeared. This reduces word-level repetition.
-- **Presence penalty:** a flat penalty once a token has appeared at all. This pushes the model towards new topics.
+- **Frequency penalty:** lowers a token's chance in proportion to how often it appeared → less word-level repetition.
+- **Presence penalty:** flat penalty once a token appeared at all → pushes towards new topics.
 
-Typical range is 0 to 1. A high penalty damages code and structured output because those need repeated tokens. Not every provider offers these.
+Typical range 0 to 1. High penalty damages code and structured output (they need repeated tokens). Not every provider offers these.
 
 ### Quick presets
 

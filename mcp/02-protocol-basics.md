@@ -1,6 +1,6 @@
 # MCP 02: Protocol Basics
 
-All of this matches spec `2026-07-28`.
+Matches spec `2026-07-28`.
 
 ## Messages are JSON-RPC 2.0
 
@@ -11,16 +11,14 @@ All of this matches spec `2026-07-28`.
 | Kind | Looks like | Sent by |
 | --- | --- | --- |
 | Request | Has `id` and `method` | Client only |
-| Response | Has the same `id`, plus `result` or `error` | Server only |
+| Response | Same `id`, plus `result` or `error` | Server only |
 | Notification | Has `method`, no `id`, no reply | Both |
 
-**Servers never send requests.** If a server needs something from the client,
-it uses MRTR (below).
+**Servers never send requests.** Server needs something from the client → MRTR (below).
 
 ## Stateless: every request stands alone
 
-There is no `initialize` handshake and no session. Each request carries its
-own details in `params._meta`:
+No `initialize` handshake, no session. Each request carries its own details in `params._meta`:
 
 ```json
 "_meta": {
@@ -30,36 +28,29 @@ own details in `params._meta`:
 }
 ```
 
-What this means:
+So:
 
-- Any server copy can answer any request. You can put servers behind a normal
-  load balancer. No sticky sessions.
-- `tools/list` must be the same for every connection. It may differ by the
-  caller's permissions (token scopes).
+- **Any server copy answers any request** → normal load balancer, no sticky sessions.
+- **`tools/list` same for every connection.** May differ by caller permissions (token scopes).
 - `ping` and `logging/setLevel` are gone.
 
 ## `server/discover`
 
-Every server must have it. It returns the server's supported versions,
-capabilities and name. A client may call it first, or skip it. If the client
-asks for a version the server does not support, the server replies with
-`UnsupportedProtocolVersionError` and a list of versions it does support.
+**Required on every server.** Returns supported versions, capabilities, name. Client may call it first, or skip it. Unsupported version requested → `UnsupportedProtocolVersionError` plus the supported list.
 
 ## `resultType`
 
 Every result has one:
 
-- `"complete"`: the final answer.
-- `"input_required"`: the server needs more input first.
+- `"complete"`: final answer.
+- `"input_required"`: server needs more input first.
 
 ## MRTR: how a server asks for input
 
 1. Client sends `tools/call`.
-2. Server replies `resultType: "input_required"` with `inputRequests` (the
-   questions) and `requestState` (an opaque string).
-3. Client gets the answers, for example by asking the user.
-4. Client sends the **same request again** with a **new `id`**, plus
-   `inputResponses` and the same `requestState`.
+2. Server replies `resultType: "input_required"` with `inputRequests` (the questions) and `requestState` (opaque string).
+3. Client gets answers, e.g. by asking the user.
+4. Client sends the **same request again** with a **new `id`**, plus `inputResponses` and the same `requestState`.
 5. Server replies with the final result.
 
 ```json
@@ -72,14 +63,11 @@ Every result has one:
   "requestState": "eyJ..." }
 ```
 
-The server remembers nothing between the two calls. `requestState` must hold
-everything it needs. It comes back from the client, so it is untrusted:
-sign or encrypt it. (The Python SDK does this for you.)
+Server remembers nothing between the two calls → `requestState` holds everything. It comes back from the client → **untrusted: sign or encrypt it** (Python SDK does this).
 
 ## Keeping state: use handles
 
-No session means no hidden memory. If you need state (a cart, a browser
-page), one tool returns a **handle** and later tools take it as an argument:
+No session → no hidden memory. Need state (cart, browser page)? One tool returns a **handle**; later tools take it as an argument:
 
 ```
 create_basket()           -> { "basket_id": "bsk_a1b2c3" }
@@ -88,26 +76,20 @@ add_item(basket_id, sku)  -> ...
 
 Handle rules:
 
-- Check the caller's permission on **every** call. A handle is a name, not a
-  permission.
-- Make it random and hard to guess (UUIDv4).
-- Give it an expiry time and say so in the tool description.
-- For an expired or unknown handle, return a clear tool error.
+- **Check permission on every call.** A handle is a name, not a permission.
+- **Random, hard to guess** (UUIDv4).
+- **Expiry time**, stated in the tool description.
+- **Expired or unknown** → clear tool error.
 
 ## Change notifications
 
-The client opens one long request, `subscriptions/listen`, and picks what it
-wants: `toolsListChanged`, `promptsListChanged`, `resourcesListChanged`,
-`resourceSubscriptions`. The server streams matching notifications on it.
+Client opens one long request, `subscriptions/listen`, and picks what it wants: `toolsListChanged`, `promptsListChanged`, `resourcesListChanged`, `resourceSubscriptions`. Server streams matching notifications on it.
 
-Progress and log messages for one request travel on that request's own
-response, not on the listen stream.
+Progress and log messages for one request travel on that request's own response, not the listen stream.
 
 ## Caching
 
-List and read results carry `ttlMs` (how long the client may cache) and
-`cacheScope` (`"public"` or `"private"`). Return tools in the **same order**
-every time. This helps client caching and LLM prompt caching.
+List and read results carry `ttlMs` (client cache time) and `cacheScope` (`"public"` or `"private"`). Return tools in the **same order** every time → helps client caching and LLM prompt caching.
 
 ## Error codes
 

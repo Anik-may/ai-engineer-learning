@@ -10,13 +10,13 @@ Roadmap nodes:
 
 ## From prompt to context
 
-Prompt engineering asks *"how do I word this?"* Context engineering asks *"what should be in the window at this step?"* In agents and long conversations, most of the window is not your hand-written prompt. It is:
+Prompt engineering: *"how do I word this?"* Context engineering: *"what should be in the window at this step?"* In agents and long conversations, most of the window isn't your hand-written prompt but:
 
 - history
 - tool results
 - retrieved documents
 
-Getting **that** right matters more than wording.
+Getting **that** right beats wording.
 
 ## What fills the context window
 
@@ -33,21 +33,21 @@ Getting **that** right matters more than wording.
 └──────────────────────────────────────────┘
 ```
 
-Every block competes for the same tokens, and every token costs money and adds latency.
+Every block competes for the same tokens; every token costs money and latency.
 
 ## Context sources
 
 | Source | Reliability | Freshness | Cost | Notes |
 | --- | --- | --- | --- | --- |
-| User input | Varies, untrusted | Live | Low | Validate it. It can contain injections |
+| User input | Varies, untrusted | Live | Low | Validate; may contain injections |
 | Internal docs / KB | High | Can be stale | Retrieval cost | Needs re-indexing |
-| Databases / APIs | High | Live | Call latency | Return only the fields you need |
-| Tool results | Medium | Live | Can be huge | Summarise or trim them |
-| Web search | Low to medium | Live | Medium | Untrusted. Cite the sources |
-| Conversation history | Medium | Session | Grows linearly | Compact it over time |
+| Databases / APIs | High | Live | Call latency | Only needed fields |
+| Tool results | Medium | Live | Can be huge | Summarise or trim |
+| Web search | Low to medium | Live | Medium | Untrusted; cite sources |
+| Conversation history | Medium | Session | Grows linearly | Compact over time |
 | Long-term memory | Medium | Can be stale | Low | Can store wrong "facts" |
 
-The design questions for each source:
+Per source, ask:
 
 - **Is it needed?**
 - **Is it trusted?**
@@ -58,16 +58,16 @@ The design questions for each source:
 
 | Failure | What happens | Example | Fix |
 | --- | --- | --- | --- |
-| **Poisoning** | A wrong fact enters the context and keeps being reused | Agent hallucinates a file path and keeps referring to it | Validate tool outputs, let the model re-check, start fresh context |
-| **Distraction** | Too much context, so the model loses focus on the task | 100k-token history and the model repeats old actions | Compaction, summaries, trimming |
-| **Confusion** | Irrelevant material misleads the model | 40 tools loaded, the wrong one gets called | Load fewer tools, retrieve only relevant docs |
-| **Clash** | Parts of the context contradict each other | Old policy doc and new policy doc both retrieved | Deduplicate, version and date-stamp sources, set precedence rules |
+| **Poisoning** | Wrong fact enters context and keeps being reused | Agent hallucinates a file path and keeps referring to it | Validate tool outputs, model re-checks, fresh context |
+| **Distraction** | Too much context → model loses focus | 100k-token history, model repeats old actions | Compaction, summaries, trimming |
+| **Confusion** | Irrelevant material misleads the model | 40 tools loaded, wrong one called | Load fewer tools, retrieve only relevant docs |
+| **Clash** | Parts of context contradict | Old and new policy docs both retrieved | Deduplicate, version and date-stamp sources, precedence rules |
 
-Rule: **more context is not better context.** Quality usually drops as the window fills with low-value tokens ("context rot", file 09).
+Rule: **more context ≠ better context.** Quality drops as the window fills with low-value tokens ("context rot", file 09).
 
 ## What is a context layer?
 
-The context layer is the part of the system between your data and the model. It decides **what goes into the window for each call**.
+The system part between data and model. Decides **what goes into the window for each call**.
 
 ```
 Data sources ──► [ Context layer ] ──► Model
@@ -79,11 +79,11 @@ Data sources ──► [ Context layer ] ──► Model
                   - apply access control
 ```
 
-You can build it yourself (retrieval pipeline, memory store, assembly code) or use a platform. Either way, treat it as **real software**:
+Build it (retrieval pipeline, memory store, assembly code) or use a platform. Either way, **real software**:
 
 - log what was included on every call
 - test it
-- evaluate it separately from the prompt (file 10)
+- evaluate separately from the prompt (file 10)
 
 ## Assembly example
 

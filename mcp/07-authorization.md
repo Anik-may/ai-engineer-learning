@@ -1,12 +1,12 @@
 # MCP 07: Authorization
 
-The hardest MCP topic, and a common senior interview question.
+Hardest MCP topic; common senior interview question.
 
 ## Basics
 
 - Authorization is **optional**.
-- It is only for **HTTP**. stdio servers read secrets from the environment.
-- It is built on **OAuth 2.1**.
+- **HTTP only.** stdio servers read secrets from the environment.
+- Built on **OAuth 2.1**.
 
 ## Who is who
 
@@ -17,7 +17,7 @@ The hardest MCP topic, and a common senior interview question.
 | Authorization server | Gives out tokens. Often your identity provider |
 | Resource owner | The user |
 
-Key point: the MCP server **only checks tokens**. It never issues them.
+Key point: MCP server **only checks tokens**, never issues them.
 
 ## The flow, step by step
 
@@ -29,19 +29,14 @@ Key point: the MCP server **only checks tokens**. It never issues them.
                             scope="files:read"
    ```
 
-3. Client reads that URL (**Protected Resource Metadata**, RFC 9728). It
-   names the authorization server.
-4. Client reads the authorization server's metadata (RFC 8414 or OpenID
-   Connect Discovery).
+3. Client reads that URL (**Protected Resource Metadata**, RFC 9728) → names the authorization server.
+4. Client reads the authorization server's metadata (RFC 8414 or OpenID Connect Discovery).
 5. Client gets a client id (see below).
-6. Client starts the login with **PKCE** and the **`resource`** parameter
-   (RFC 8707), which names the MCP server.
-7. User logs in and agrees in the browser.
-8. Browser comes back with a code and `iss`. Client checks `iss` is the
-   issuer it expected (RFC 9207).
-9. Client swaps the code for an access token, sending `resource` again.
-10. Client sends the token on **every** request:
-    `Authorization: Bearer <token>`
+6. Client starts login with **PKCE** and the **`resource`** parameter (RFC 8707), naming the MCP server.
+7. User logs in and consents in the browser.
+8. Browser returns a code and `iss`. Client checks `iss` is the expected issuer (RFC 9207).
+9. Client swaps code for access token, sending `resource` again.
+10. Client sends the token on **every** request: `Authorization: Bearer <token>`
 
 ## Three ways to get a client id
 
@@ -54,34 +49,32 @@ Key point: the MCP server **only checks tokens**. It never issues them.
 ## Server rules
 
 1. Publish Protected Resource Metadata.
-2. **Check the token was made for this server** (audience check).
-3. 401 for a missing, bad or expired token.
-4. 403 with `error="insufficient_scope"` if a scope is missing.
+2. **Token made for this server?** (audience check).
+3. Missing, bad or expired token → 401.
+4. Missing scope → 403 with `error="insufficient_scope"`.
 5. **Never accept a token made for another service.**
-6. **Never forward the client's token to another API** (token passthrough).
-   Use the server's own credentials for that.
+6. **Never forward the client's token to another API** (token passthrough) → use the server's own credentials.
 
 ## Client rules
 
-1. Send `resource` in both the login request and the token request.
-2. Use PKCE.
-3. Check `iss` before using the code.
-4. Token goes in the `Authorization` header, never in the URL.
-5. Send a token only to the server it was made for.
-6. Store credentials per issuer. Never reuse them with another auth server.
+1. **`resource`** in both login and token requests.
+2. **PKCE.**
+3. **Check `iss`** before using the code.
+4. **Token in `Authorization` header**, never the URL.
+5. **Token only to its own server.**
+6. **Credentials per issuer.** Never reuse with another auth server.
 
 ## Scopes and step-up
 
-- Start with the smallest set of scopes.
-- When a call needs more, the server replies 403 and names the scope:
+- Start with the smallest scope set.
+- Call needs more → server replies 403 naming the scope:
 
   ```http
   WWW-Authenticate: Bearer error="insufficient_scope", scope="files:write"
   ```
 
-- The client logs in again asking for old + new scopes, then retries. This is
-  **step-up authorization**.
-- Make scopes narrow: `orders:read`, `tickets:write`. Avoid `admin` or `*`.
+- Client logs in again for old + new scopes, then retries → **step-up authorization**.
+- **Narrow scopes**: `orders:read`, `tickets:write`. Avoid `admin` or `*`.
 
 | Code | Meaning |
 | --- | --- |
@@ -113,13 +106,11 @@ mcp = MCPServer(
 )
 ```
 
-`token_verifier` and `auth` always go together. Auth is skipped on stdio and
-in the in-memory test client.
+`token_verifier` and `auth` always go together. Auth skipped on stdio and the in-memory test client.
 
 ## Check permissions twice
 
-The token tells you **who** is calling. Each tool must still check **what
-they may touch**:
+Token says **who** is calling. Each tool still checks **what they may touch**:
 
 ```python
 @mcp.tool()
@@ -131,8 +122,7 @@ def get_order(order_id: str) -> Order:
     ...
 ```
 
-Never let the model enforce access rules. Never trust an id the model sends
-without checking it against the caller.
+**Never let the model enforce access rules.** Never trust a model-sent id without checking it against the caller.
 
 ## What to do in your projects
 
@@ -142,7 +132,7 @@ without checking it against the caller.
 | Internal HTTP server, only your backend calls it | A service token or mutual TLS inside the network |
 | Multi-user or public HTTP server | Full OAuth with an identity provider |
 
-Do not write OAuth yourself. Use the SDK or a library.
+**Don't hand-roll OAuth.** Use the SDK or a library.
 
 ## RFCs to know by name
 
@@ -158,6 +148,5 @@ Do not write OAuth yourself. Use the SDK or a library.
 
 1. Why must the client send `resource`?
 2. What is token passthrough, and why is it forbidden?
-3. A user with a valid token asks for another tenant's order. Where is it
-   stopped?
+3. A user with a valid token asks for another tenant's order. Where is it stopped?
 4. What replaced Dynamic Client Registration?

@@ -2,14 +2,11 @@
 
 ## Goal
 
-Speak clearly about technical work in English and run a steady application
-pipeline.
+Speak clearly about technical work in English; run a steady application pipeline.
 
 ## Part 1: interview English
 
-30% of the Bangladesh postings ask for English explicitly; every overseas
-and remote role requires it. You do not need a perfect accent. You need to
-be **clear, structured and unhurried**.
+30% of Bangladesh postings ask for English explicitly; every overseas and remote role requires it. No perfect accent needed. Be **clear, structured and unhurried**.
 
 ### Habits
 
@@ -37,18 +34,19 @@ be **clear, structured and unhurried**.
 
 ### Vocabulary to pronounce correctly
 
-Retrieval, embedding, latency, throughput, idempotent, asynchronous, cache,
-queue, schema, architecture, inference, quantization, hallucination,
-hierarchy, parameter, algorithm, authentication, authorization.
+- retrieval, embedding, latency, throughput
+- idempotent, asynchronous, cache, queue
+- schema, architecture, inference, quantization
+- hallucination, hierarchy, parameter, algorithm
+- authentication, authorization
 
-Look each up in an online dictionary with audio and repeat it.
+Look each up in an online dictionary with audio; repeat it.
 
 ### Daily practice (30 minutes)
 
-- 10 minutes: explain one concept aloud, recorded (use the week 24 list).
-- 10 minutes: listen to a technical talk or podcast; shadow one minute of it
-  (repeat right after the speaker).
-- 10 minutes: write a short technical paragraph; read it aloud.
+- **10 min** → explain one concept aloud, recorded (week 24 list).
+- **10 min** → listen to a technical talk or podcast; shadow one minute (repeat right after the speaker).
+- **10 min** → write a short technical paragraph; read it aloud.
 
 Weekly: one full mock interview in English, recorded and reviewed.
 
@@ -64,34 +62,33 @@ Weekly: one full mock interview in English, recorded and reviewed.
 
 ### Materials
 
-- CV: one page, AI work first, numbers, links to the four projects.
-- LinkedIn: headline, About section and Featured projects match the CV.
-- GitHub: four pinned projects with complete READMEs.
-- A short cover note template, three sentences, customised per company:
-  what they build, the one project of yours that matches, a link.
+- **CV** → one page, AI work first, numbers, links to the four projects.
+- **LinkedIn** → headline, About and Featured projects match the CV.
+- **GitHub** → four pinned projects with complete READMEs.
+- **Cover note template** → three sentences, customised per company: what they build, your one matching project, a link.
 
 ### Tailor for each application (10 minutes)
 
 1. Read the posting; list its five main requirements.
-2. Reorder your skills line so those appear first.
-3. Make sure a bullet or project shows each one you have.
-4. Use their wording where it is true for you (for example "agentic
-   workflows", "LLMOps").
+2. Reorder your skills line so those come first.
+3. Ensure a bullet or project shows each one you have.
+4. Use their wording where true for you (e.g. "agentic workflows", "LLMOps").
 
 ### Where to find roles
 
-- LinkedIn job alerts for "AI Engineer", "LLM Engineer", "Generative AI",
-  "Agentic AI", "Machine Learning Engineer", location Bangladesh and Remote.
-- Bdjobs and company career pages (the report found many roles posted only
-  there).
-- Referrals: message engineers at target companies with a specific question
-  about their work, not a request for a job. Referrals convert far better
-  than cold applications.
+- **LinkedIn job alerts**: "AI Engineer", "LLM Engineer", "Generative AI", "Agentic AI", "Machine Learning Engineer"; location Bangladesh and Remote.
+- **Bdjobs and company career pages** (the report found many roles posted only there).
+- **Referrals**: message engineers at target companies with a specific question about their work, not a job request. Convert far better than cold applications.
 
 ### Track everything
 
-A spreadsheet: company, role, link, date applied, contact, stage, next step,
-notes. Follow up once after 7 to 10 days.
+Spreadsheet columns:
+
+- company, role, link
+- date applied, contact
+- stage, next step, notes
+
+Follow up once after 7 to 10 days.
 
 ### Weekly rhythm
 
@@ -102,19 +99,20 @@ notes. Follow up once after 7 to 10 days.
 | Mock interviews | 1 to 2 |
 | Public post or project update | 1 |
 
-Expect a low response rate. Rejections without an interview mean the CV
-needs work; rejections after interviews mean practise that round.
+Expect a low response rate.
+
+- **Rejected without interview** → CV needs work.
+- **Rejected after interviews** → practise that round.
 
 ## Part 3: mock interviews
 
-Run one of each this week, 45 minutes, recorded:
+One of each this week, 45 minutes, recorded:
 
 1. System design (week 21 and 22 material).
 2. Coding (week 23).
 3. Project walkthrough plus behavioural (week 24).
 
-After each, write three things that went well and three to fix. Fix one per
-day.
+After each: three things that went well, three to fix. Fix one per day.
 
 ## Do
 

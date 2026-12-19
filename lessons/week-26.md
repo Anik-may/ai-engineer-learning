@@ -2,48 +2,48 @@
 
 ## Goal
 
-Convert interviews into an offer you want, and decide well.
+Convert interviews into an offer you want; decide well.
 
 ## Before each interview
 
 One hour of preparation per company:
 
-1. **Product**: use it or read about it. Know what it does and for whom.
-2. **Their AI**: what features use LLMs? What would be hard about them?
-3. **The posting**: for each requirement, have one example ready.
-4. **The interviewers**: look at their background on LinkedIn.
+1. **Product**: use it or read about it. What it does, for whom.
+2. **Their AI**: which features use LLMs? What's hard about them?
+3. **The posting**: one example ready per requirement.
+4. **The interviewers**: check their LinkedIn background.
 5. **Your questions**: three, specific to them.
-6. **Logistics**: time zone, link, quiet room, charged laptop, stable
-   internet, a backup connection.
+6. **Logistics**: time zone, link, quiet room, charged laptop, stable internet, backup connection.
 
-Have open during the call: your CV, the posting, your project links and a
-blank page for notes.
+Open during the call:
+
+- your CV
+- the posting
+- your project links
+- a blank page for notes
 
 ## During
 
-- Listen to the whole question before answering.
+- Hear the whole question before answering.
 - Clarify, then answer with structure.
 - Use your own projects as evidence wherever possible.
-- When you do not know: say so, then reason from what you do know.
-- In design rounds, bring up evaluation and failure handling yourself.
+- Don't know → say so, then reason from what you do know.
+- Design rounds → raise evaluation and failure handling yourself.
 - Leave time for your questions.
 
 ## After
 
-- Within a day, write down every question asked and how you answered. This
-  is your best study material.
-- Send a short thank-you message with one specific point from the
-  conversation.
+- Within a day, write down every question asked and your answer. **Best study material.**
+- Send a short thank-you with one specific point from the conversation.
 - Update the tracking sheet.
 
 ## Handling a take-home task
 
-1. Read it twice; list the requirements; ask about anything unclear.
+1. Read it twice; list requirements; ask about anything unclear.
 2. Time-box it to what they suggested.
-3. Make it run with one command. Include a README: how to run, decisions,
-   trade-offs, what you would do with more time.
+3. Make it run with one command. README: how to run, decisions, trade-offs, what you'd do with more time.
 4. Add a few tests and basic error handling.
-5. Do not gold-plate. Finished and clear beats ambitious and broken.
+5. Don't gold-plate. **Finished and clear beats ambitious and broken.**
 
 ## Evaluating an offer
 
@@ -58,30 +58,29 @@ blank page for notes.
 | Stability | Funding, revenue, how long the company has existed |
 | Growth | What does promotion look like in two years? |
 
-For remote contracts with overseas clients, also check: how and when you
-are paid, tax responsibilities, contract length, and whether hours overlap
-with your current job.
+Remote contracts with overseas clients, also check:
+
+- how and when you're paid
+- tax responsibilities
+- contract length
+- whether hours overlap with your current job
 
 ## Negotiating
 
-- Wait for a written offer before negotiating.
-- Thank them, express interest, then ask: "Is there flexibility on the
-  base salary? Based on my experience with production agents and the range
-  for similar roles, I was expecting X."
-- Give a number supported by a reason, not a need.
-- If salary is fixed, ask about other terms: review after six months,
-  remote days, learning budget, title.
-- Be polite and prepared to accept a no. Never bluff about another offer.
-- Get the final terms in writing before resigning.
+- **Wait for a written offer** before negotiating.
+- Thank them, express interest, then ask: "Is there flexibility on the base salary? Based on my experience with production agents and the range for similar roles, I was expecting X."
+- Give a number backed by a **reason, not a need**.
+- Salary fixed → ask about other terms: review after six months, remote days, learning budget, title.
+- Be polite; be ready to accept a no. **Never bluff** about another offer.
+- Get final terms **in writing before resigning**.
 
 ## Leaving your current job well
 
-Give proper notice, document your work, hand over cleanly and stay on good
-terms. The industry in Bangladesh is small and references matter.
+Proper notice, document your work, clean handover, stay on good terms. Bangladesh's industry is small; references matter.
 
 ## If you have no offer yet
 
-This is common and not a verdict. Diagnose from your tracking sheet:
+Common, not a verdict. Diagnose from your tracking sheet:
 
 | Pattern | Fix |
 | --- | --- |
@@ -91,24 +90,18 @@ This is common and not a verdict. Diagnose from your tracking sheet:
 | Failing design rounds | Weeks 21 and 22 again, more mocks |
 | Reaching finals, no offer | Ask for feedback; usually depth in one area or communication |
 
-Keep the weekly rhythm from week 25. Your experience grows every month you
-stay employed, which moves more roles within reach.
+Keep the week 25 weekly rhythm. Every month employed adds experience → more roles within reach.
 
 ## After the roadmap: what to learn next
 
-You will be at about two years of experience. To reach the 3-to-5-year roles:
+You'll be at about two years of experience. To reach 3-to-5-year roles:
 
-1. **Depth in one area**: evaluation and reliability of agents is in demand
-   and few people have it.
-2. **Ownership**: lead a feature end to end at work, including the
-   evaluation and the rollout.
-3. **Scale**: experience with real traffic, cost pressure and incidents.
+1. **Depth in one area**: agent evaluation and reliability; in demand, few have it.
+2. **Ownership**: lead a feature end to end at work, including evaluation and rollout.
+3. **Scale**: real traffic, cost pressure, incidents.
 4. **Mentoring**: senior postings in the report asked for it (35%).
-5. **Visibility**: one public post or talk a month; contribute a fix to an
-   open-source tool you use.
-6. **Stay current**: skim release notes for the tools you use monthly. As
-   this folder shows, MCP, Langfuse and LangChain all changed their APIs in
-   2026.
+5. **Visibility**: one public post or talk a month; contribute a fix to an open-source tool you use.
+6. **Stay current**: skim release notes of your tools monthly. As this folder shows, MCP, Langfuse and LangChain all changed their APIs in 2026.
 
 ## Final checklist for the whole roadmap
 

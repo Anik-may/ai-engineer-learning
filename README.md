@@ -15,7 +15,7 @@ Study material for the 26-week AI engineer roadmap. Written 20 November 2026.
 
 ## Folders
 
-- `langsmith/` LangSmith from setup to production monitoring (8 files).
+- `langsmith/` LangSmith, setup to production monitoring (8 files).
 - `langfuse/` Langfuse, the open-source alternative (7 files).
 - `mcp/` Model Context Protocol: protocol, servers, clients, auth, security (11 files).
 - `lessons/` Weekly lessons for weeks 8 to 26 (19 files).
@@ -23,18 +23,13 @@ Study material for the 26-week AI engineer roadmap. Written 20 November 2026.
 
 ## How accurate is this
 
-These tools change fast. On 20 November 2026 I checked the official docs for
-the parts marked **Verified**. Parts marked **From memory** were not checked
-and may be out of date; confirm them in the docs before relying on them.
+These tools change fast. **Verified** = checked against official docs on 20 November 2026. **From memory** = not checked, may be outdated; confirm in the docs before relying on it.
 
-Three things changed recently that older tutorials get wrong:
+Recent changes older tutorials get wrong:
 
-1. **MCP is now stateless** (spec revision `2026-07-28`). The `initialize`
-   handshake and sessions are gone.
-2. **The MCP Python SDK is v2.** `FastMCP` is now `MCPServer`, and
-   `ClientSession` is replaced by `Client`.
-3. **LangChain's MCP support moved** from the `langchain-mcp-adapters`
-   package into `langchain[mcp]`.
+1. **MCP is stateless** (spec revision `2026-07-28`) → no `initialize` handshake, no sessions.
+2. **MCP Python SDK is v2** → `FastMCP` is now `MCPServer`; `ClientSession` replaced by `Client`.
+3. **LangChain MCP support moved** → from `langchain-mcp-adapters` into `langchain[mcp]`.
 
 ## Official docs
 

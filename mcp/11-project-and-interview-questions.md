@@ -2,11 +2,16 @@
 
 ## Project: MCP agent with approvals
 
-A support agent that finishes a multi-step task through your own MCP server,
-with retries and a human approval step.
+Support agent finishing a multi-step task through your own MCP server, with retries and a human approval step.
 
-It shows: agents, tool calling, current MCP, reliability, human-in-the-loop,
-and security awareness.
+Shows:
+
+- agents,
+- tool calling,
+- current MCP,
+- reliability,
+- human-in-the-loop,
+- security awareness.
 
 ### The server (`support-mcp`, Python SDK v2, Streamable HTTP)
 
@@ -23,29 +28,32 @@ Plus one resource (`policy://refunds`) and one prompt (`summarise_ticket`).
 ### The agent (LangGraph)
 
 1. Look up the customer's orders.
-2. Work out the problem, using the refund policy resource.
-3. Create a ticket and draft a reply.
-4. **Pause for human approval.** Show the draft and the tool arguments.
-5. If approved, send. If rejected, revise.
+2. Diagnose the problem using the refund policy resource.
+3. Create a ticket, draft a reply.
+4. **Pause for human approval.** Show the draft and tool arguments.
+5. Approved → send. Rejected → revise.
 6. Update the ticket.
 
 ### Reliability to build in
 
-- Retry with exponential backoff on temporary errors (max 3).
-- Timeout on every tool call.
-- Idempotency keys on writes, so a retry cannot create a duplicate.
-- A fallback when a tool keeps failing: tell the user and stop.
-- A step limit and a cost limit per run.
-- Checkpointing, so an approved run continues after a restart.
+- **Retry** with exponential backoff on temporary errors (max 3).
+- **Timeout** on every tool call.
+- **Idempotency keys** on writes → no duplicate on retry.
+- **Fallback** when a tool keeps failing: tell the user, stop.
+- **Step and cost limits** per run.
+- **Checkpointing** → approved run continues after a restart.
 
 ### Make it measurable
 
-- A 30-example dataset: request → expected tools in order → expected result.
-- Metrics: task success rate, tool-selection accuracy, average steps, cost
-  per task, p95 latency.
-- Failure injection: make `create_ticket` fail 30% of the time. Show the
-  success rate with and without retries.
-- 10 injection attacks, with the attack success rate.
+- **30-example dataset**: request → expected tools in order → expected result.
+- **Metrics**:
+  - task success rate,
+  - tool-selection accuracy,
+  - average steps,
+  - cost per task,
+  - p95 latency.
+- **Failure injection**: `create_ticket` fails 30% of the time → success rate with vs without retries.
+- **10 injection attacks**, with attack success rate.
 
 ### README
 
@@ -76,13 +84,11 @@ Each answer is in the file shown.
 
 ### Current protocol (`02`)
 
-6. MCP became stateless in `2026-07-28`. What was removed, and why does it
-   help?
+6. MCP became stateless in `2026-07-28`. What was removed, and why does it help?
 7. How does a server ask the user a question if it cannot send requests?
 8. How does a stateless server keep a shopping cart across calls?
 9. What is `server/discover` for?
-10. Protocol error versus tool error: what is the difference, and which one
-    does the model see?
+10. Protocol error versus tool error: what is the difference, and which one does the model see?
 11. Which features are deprecated, and what replaces them?
 
 ### Design (`03`, `05`, `09`)
@@ -115,31 +121,20 @@ Each answer is in the file shown.
 
 ## Model answers for the six asked most
 
-**Q6.** The `initialize` handshake, sessions and `Mcp-Session-Id` were
-removed. Every request now carries the protocol version and client
-capabilities in `_meta`. Any server copy can answer any request, so servers
-scale behind a normal load balancer and fit serverless platforms.
+**Q6.** Removed: `initialize` handshake, sessions, `Mcp-Session-Id`. Every request carries protocol version and client capabilities in `_meta` → any server copy answers any request → scales behind a normal load balancer, fits serverless.
 
-**Q7.** The server returns `resultType: "input_required"` with
-`inputRequests` and an opaque `requestState`. The client collects the
-answers and sends the original request again, with a new `id`,
-`inputResponses` and the same `requestState`. This is MRTR.
+**Q7.** MRTR. Server returns `resultType: "input_required"` with `inputRequests` and opaque `requestState`. Client collects answers, resends the original request with a new `id`, `inputResponses` and the same `requestState`.
 
-**Q10.** A protocol error is a JSON-RPC error, for things like an unknown
-tool or a broken request. A tool error is a normal result with
-`isError: true` and readable text. The client gives it to the model, so the
-model can fix its arguments and retry.
+**Q10.** **Protocol error**: JSON-RPC error (unknown tool, broken request). **Tool error**: normal result with `isError: true` and readable text → given to the model, which fixes its arguments and retries.
 
-**Q18.** A tool result can contain instructions (prompt injection). Treat
-results as data, mark them with delimiters, require approval for side
-effects, remove risky tools after reading untrusted content, and test with
-an injection dataset.
+**Q18.** Results can contain instructions (prompt injection). Defences:
 
-**Q19.** It means accepting a token that was not made for this server and
-forwarding it to another API. It skips audience checks, rate limits and
-audit logs. The server must check the audience and use its own credentials
-for downstream calls.
+- treat results as data,
+- mark them with delimiters,
+- require approval for side effects,
+- remove risky tools after reading untrusted content,
+- test with an injection dataset.
 
-**Q22.** Inside the tool. On every call the server compares the object's
-tenant with the logged-in caller. Never rely on the model or on a handle for
-access control.
+**Q19.** Accepting a token not made for this server and forwarding it to another API → skips audience checks, rate limits, audit logs. Server must check audience and use its own credentials downstream.
+
+**Q22.** Inside the tool: every call compares the object's tenant with the logged-in caller. **Never rely on the model or a handle for access control.**

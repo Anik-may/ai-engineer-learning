@@ -1,22 +1,20 @@
 # LangSmith 07: Production Monitoring, Feedback and Prompts
 
-Most of this file is **From memory**. The concepts are stable; confirm exact
-method names and UI locations in the docs before using them.
+Mostly **From memory**. Concepts stable; confirm method names and UI locations in docs before use.
 
 ## What to watch in production
 
 | Signal | Why |
 | --- | --- |
-| Trace volume | Traffic, and whether tracing is working |
+| Trace volume | Traffic; is tracing working |
 | Error rate | Failed model calls, tool errors, timeouts |
-| Latency p50 / p95 / p99 | User experience; p95 matters more than the average |
+| Latency p50 / p95 / p99 | User experience; p95 matters more than average |
 | Time to first token | Perceived speed for streamed replies |
 | Tokens and cost per trace | Budget; catches runaway loops |
 | Feedback scores | Real quality as users see it |
 | Tool-call failure rate | Agent reliability |
 
-LangSmith provides built-in dashboards per project and lets you build custom
-charts grouped by metadata (for example cost per tenant, latency per model).
+**Built-in dashboards** per project + **custom charts** grouped by metadata (e.g. cost per tenant, latency per model).
 
 ## User feedback
 
@@ -34,10 +32,7 @@ client.create_feedback(
 )
 ```
 
-To know the `run_id`, generate one yourself and pass it in the config when
-you invoke the chain (Verified: a custom `run_id` set at the root is used as
-the trace id), then store it with the chat message so the thumbs button can
-send it back.
+Getting `run_id`: generate it, pass in config at invoke (Verified: custom root `run_id` = trace id), store with the chat message → thumbs button sends it back.
 
 ```python
 import uuid
@@ -47,43 +42,40 @@ graph.invoke(inputs, config={"run_id": run_id})
 
 ## Online evaluation
 
-Evaluators that run automatically on production traces, with no reference
-answer available.
+Evaluators run **automatically on production traces**, no reference answer.
 
-- Configure in the UI on a tracing project: pick a filter (for example root
-  runs with tag `prod`), a sampling rate, and an LLM-judge or code evaluator.
-- Scores are attached to the traces as feedback.
-- Good online checks: faithfulness to retrieved context, answer relevance,
-  toxicity, "did the bot refuse correctly", language matches the user's.
-- Sample (for example 5% to 10%) to control cost.
+- **Configure** in UI on a tracing project: filter (e.g. root runs tagged `prod`), sampling rate, LLM-judge or code evaluator.
+- **Scores** → attached to traces as feedback.
+- **Good checks**:
+  - faithfulness to retrieved context
+  - answer relevance
+  - toxicity
+  - "did the bot refuse correctly"
+  - language matches the user's
+- **Sample** (e.g. 5% to 10%) → control cost.
 
 ## Automation rules
 
-Rules act on traces that match a filter:
+Rules act on traces matching a filter:
 
-- add them to a dataset (for example all thumbs-down traces),
-- add them to an annotation queue for human review,
-- run an online evaluator,
-- trigger a webhook.
+- add to a dataset (e.g. all thumbs-down traces)
+- add to an annotation queue for human review
+- run an online evaluator
+- trigger a webhook
 
-A useful loop: thumbs-down trace → annotation queue → human writes the correct
-answer → example added to the regression dataset.
+Useful loop: thumbs-down trace → annotation queue → human writes correct answer → example in regression dataset.
 
 ## Annotation queues
 
-A review inbox. Reviewers see a trace, score it against a rubric and can edit
-the output into a reference answer. Use it to build datasets and to check
-whether your LLM judge agrees with humans.
+Review inbox: reviewer sees trace → scores against rubric → can edit output into a reference answer. Use to **build datasets** and **check judge-human agreement**.
 
 ## Alerts
 
-Set alerts on error rate, latency or a feedback score dropping, delivered by
-webhook or a pager integration.
+On error rate, latency, or feedback score drop → via webhook or pager integration.
 
 ## Prompt management
 
-Store prompts in LangSmith instead of in code so they can change without a
-deploy and so every trace records which prompt version produced it.
+Prompts in LangSmith, not code → **change without deploy**; every trace records its **prompt version**.
 
 ```python
 from langsmith import Client
@@ -94,27 +86,24 @@ prompt = client.pull_prompt("support-system-prompt:prod")     # a tagged version
 client.push_prompt("support-system-prompt", object=my_prompt_template)
 ```
 
-- Each save creates a commit; tags such as `prod` and `staging` point at
-  commits.
-- The Playground lets you run a prompt against a dataset and compare versions
-  side by side before promoting one.
+- **Each save = commit**; tags (`prod`, `staging`) point at commits.
+- **Playground**: run prompt against a dataset, compare versions side by side before promoting.
 
 ## Production checklist
 
-1. Separate projects for dev, staging and production.
+1. Separate projects: dev, staging, production.
 2. `tenant_id`, `channel`, `app_version`, `prompt_version` in metadata.
-3. Personal data masked before it leaves your servers.
-4. Sampling set if volume is high.
-5. Thumbs up and down wired to `create_feedback`.
-6. One online evaluator for faithfulness on a sample.
-7. Rule: thumbs-down traces go to an annotation queue.
+3. Personal data masked before leaving your servers.
+4. Sampling if volume high.
+5. Thumbs up/down wired to `create_feedback`.
+6. One online faithfulness evaluator on a sample.
+7. Rule: thumbs-down → annotation queue.
 8. Alert on error rate and p95 latency.
-9. Tracing failures must never break the request: LangSmith sends traces in
-   the background, but wrap your own feedback calls in try/except.
+9. **Tracing failures must never break the request**: traces send in background, but wrap your own feedback calls in try/except.
 
 ## Exercise
 
-1. Add thumbs up and down to your chat widget and send feedback to LangSmith.
-2. Create an online faithfulness evaluator on 10% of production-tagged traces.
-3. Create a rule that sends thumbs-down traces to an annotation queue.
-4. Review 20 of them and add the corrected ones to your regression dataset.
+1. Thumbs up/down in chat widget → feedback to LangSmith.
+2. Online faithfulness evaluator on 10% of production-tagged traces.
+3. Rule: thumbs-down traces → annotation queue.
+4. Review 20; add corrected ones to regression dataset.

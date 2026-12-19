@@ -1,0 +1,11 @@
+/* Markdown preview style for this repo: titles and keywords in red. */
+
+/* Titles: all heading levels */
+h1, h2, h3, h4, h5, h6 {
+  color: red !important;
+}
+
+/* Keywords: anything written as **bold** */
+strong, b {
+  color: red !important;
+}

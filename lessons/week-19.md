@@ -1,17 +1,14 @@
 # Week 19: Quantization and Local Serving (Project 4, Part 2)
 
-General knowledge. Serving tools change quickly; confirm commands in the
-Ollama, vLLM and llama.cpp documentation.
+General knowledge. Serving tools change fast; confirm commands in Ollama, vLLM and llama.cpp docs.
 
 ## Goal
 
-Make your fine-tuned model small and fast, serve it behind an API, and
-compare it fairly with an API model.
+Make the fine-tuned model small and fast, serve it behind an API, compare it fairly with an API model.
 
 ## Quantization
 
-Model weights are normally 32-bit or 16-bit floats. Quantization stores them
-with fewer bits.
+Weights are normally 32- or 16-bit floats. **Quantization** → store with fewer bits.
 
 | Precision | Size vs 16-bit | Quality | Use |
 | --- | --- | --- | --- |
@@ -19,12 +16,11 @@ with fewer bits.
 | 8-bit | about ½ | Usually near-identical | Safe default |
 | 4-bit | about ¼ | Small loss, task-dependent | Laptops, small GPUs |
 
-- **Post-training quantization**: convert after training. Simple.
-- **Quantization-aware training**: simulate low precision during training.
-  Better quality, more work.
-- Always **measure** accuracy after quantizing. Do not assume.
+- **Post-training quantization** → convert after training. Simple.
+- **Quantization-aware training** → simulate low precision during training. Better quality, more work.
+- Always **measure** accuracy after quantizing. Never assume.
 
-Related ways to shrink a model:
+Other ways to shrink a model:
 
 | Technique | Idea |
 | --- | --- |
@@ -38,16 +34,16 @@ Related ways to shrink a model:
 | --- | --- |
 | `safetensors` | Standard safe weight format on the Hub |
 | GGUF + llama.cpp | CPU and laptop inference; many quantization levels |
-| Ollama | Easy local model runner built on llama.cpp; simple HTTP API |
-| vLLM | High-throughput GPU server with an OpenAI-compatible API |
+| Ollama | Easy local runner on llama.cpp; simple HTTP API |
+| vLLM | High-throughput GPU server, OpenAI-compatible API |
 | ONNX Runtime | Portable optimised inference, good for encoders |
 | TensorRT | NVIDIA-specific optimisation |
 
 Which to use:
 
-- Encoder classifier → ONNX Runtime (CPU is fine) behind FastAPI.
-- Small LLM on your laptop → Ollama.
-- Small LLM on a GPU server with many users → vLLM.
+- **Encoder classifier** → ONNX Runtime (CPU fine) behind FastAPI.
+- **Small LLM on laptop** → Ollama.
+- **Small LLM, GPU server, many users** → vLLM.
 
 ## Serving concepts
 
@@ -56,13 +52,12 @@ Which to use:
 | Throughput | Requests or tokens per second across all users |
 | Latency | Time for one request |
 | Time to first token | Delay before streaming starts |
-| Batching | Processing several requests together for throughput |
-| Continuous batching | Adding new requests into a running batch (vLLM does this) |
+| Batching | Several requests processed together for throughput |
+| Continuous batching | New requests added into a running batch (vLLM does this) |
 | KV cache | Reusing computation for earlier tokens |
 | Cold start | Time to load the model into memory |
 
-Throughput and latency trade against each other: bigger batches raise
-throughput and can raise latency.
+**Throughput vs latency** trade off: bigger batches → higher throughput, possibly higher latency.
 
 ## Serve the classifier with FastAPI
 
@@ -87,7 +82,7 @@ def health():
     return {"ok": True}
 ```
 
-Load the model once at startup, never per request.
+Load the model **once at startup**, never per request.
 
 ## The comparison that makes the project
 
@@ -100,27 +95,29 @@ Run all four options on the **same frozen test set**:
 | Fine-tuned | | | | | |
 | Fine-tuned + quantized | | | | | |
 
-For local models, estimate cost from the hourly price of the machine divided
-by requests per hour at your measured throughput. State your assumptions.
+**Local cost** = machine's hourly price ÷ requests per hour at measured throughput. State assumptions.
 
-Measure latency properly: warm up first, run at least 200 requests, report
-percentiles, and state the hardware.
+Measure latency properly:
+
+- warm up first
+- run at least 200 requests
+- report percentiles
+- state the hardware
 
 ## Do
 
-1. Export the encoder to ONNX and quantize to 8-bit. Re-measure macro F1.
+1. Export the encoder to ONNX, quantize to 8-bit. Re-measure macro F1.
 2. Serve it with FastAPI in Docker.
 3. If you did route B: convert to GGUF, run in Ollama, call its API.
 4. Fill in the comparison table.
-5. Load-test the endpoint (for example with `hey` or `locust`) and record
-   throughput.
-6. Decide, in two sentences, which option you would ship and why.
+5. Load-test the endpoint (e.g. `hey` or `locust`); record throughput.
+6. In two sentences: which option you'd ship and why.
 
 ## Checkpoint
 
-- [ ] Quantized model's accuracy loss is measured and stated.
+- [ ] Quantized model's accuracy loss measured and stated.
 - [ ] Endpoint runs in Docker.
-- [ ] Comparison table is complete with hardware noted.
+- [ ] Comparison table complete, hardware noted.
 
 ## Interview questions
 

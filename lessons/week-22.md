@@ -8,8 +8,14 @@ Three more complete designs and a bank of practice questions.
 
 You built this at Canduit. Use real experience.
 
-Clarify: tenants, channels (web, WhatsApp, Messenger, email), volume, which
-actions the agent may take, human handoff rules, languages.
+Clarify:
+
+- tenants
+- channels (web, WhatsApp, Messenger, email)
+- volume
+- actions the agent may take
+- human handoff rules
+- languages
 
 ```
 Channels -> Ingest / normalise -> Conversation service
@@ -33,8 +39,14 @@ Deep dives:
 | Async channels | Webhooks in, queue, worker, reply; deduplicate provider retries |
 | Billing | Meter per conversation or token with idempotent usage events |
 
-Evaluation: task success rate, tool-selection accuracy, handoff precision,
-resolution without a human, cost per conversation, injection test set.
+Evaluation:
+
+- task success rate
+- tool-selection accuracy
+- handoff precision
+- resolution without a human
+- cost per conversation
+- injection test set
 
 ## Design 2: an LLM gateway
 
@@ -46,10 +58,16 @@ Apps -> Gateway [auth -> rate limit -> cache -> router -> provider adapters]
             |-> guardrails (optional)    |-> streaming pass-through
 ```
 
-Deep dives: virtual keys and budgets per tenant; routing by alias and by
-policy; retries with backoff and jitter on 429 and 5xx; circuit breaker per
-provider; cache safety; streaming without buffering; observability; high
-availability (stateless gateway, Redis for limits and cache).
+Deep dives:
+
+- **Virtual keys** and budgets per tenant
+- **Routing** by alias and by policy
+- **Retries** with backoff and jitter on 429 and 5xx
+- **Circuit breaker** per provider
+- **Cache safety**
+- **Streaming** without buffering
+- **Observability**
+- **High availability** → stateless gateway, Redis for limits and cache
 
 ## Design 3: an agent platform with human approval
 
@@ -61,15 +79,13 @@ Request -> Planner -> Step executor (tools via MCP) -> Approval gate -> Continue
 
 Deep dives:
 
-- **Durable execution**: checkpoint after every step so a run survives
-  restarts and waits days for approval.
-- **Approvals**: show the exact action and arguments; record who approved.
-- **Idempotency**: every side effect has a key; resuming never repeats it.
-- **Failure handling**: retry, compensate (undo), or escalate.
-- **Limits**: steps, tokens, wall time and spend per run.
-- **Audit**: full trace of decisions and tool calls.
-- **Permissions**: the agent acts with the requesting user's rights, not a
-  super-user's.
+- **Durable execution** → checkpoint after every step; run survives restarts and waits days for approval.
+- **Approvals** → show exact action and arguments; record who approved.
+- **Idempotency** → every side effect has a key; resuming never repeats it.
+- **Failure handling** → retry, compensate (undo), or escalate.
+- **Limits** → steps, tokens, wall time, spend per run.
+- **Audit** → full trace of decisions and tool calls.
+- **Permissions** → agent acts with the requesting user's rights, not a super-user's.
 
 ## Short designs to practise (10 minutes each)
 
@@ -95,19 +111,16 @@ Deep dives:
 | Streaming | Perceived speed up; harder guardrails on partial output |
 | Human in the loop | Safety up; throughput down |
 
-A point worth making in every agent design: **use a fixed workflow where the
-steps are known, and an agent only where they are not.** Deterministic code
-is cheaper, faster and testable.
+Make in every agent design: **fixed workflow where steps are known; agent only where they are not.** Deterministic code → cheaper, faster, testable.
 
 ## Do
 
 1. Deliver each of the three designs aloud in 40 minutes, recorded.
-2. Do four of the short designs in 10 minutes each.
-3. For each, write the three hardest trade-offs on one line each.
-4. Do one full mock with another person or a recorded self-review.
+2. Do four short designs, 10 minutes each.
+3. For each, write the three hardest trade-offs, one line each.
+4. One full mock with another person or a recorded self-review.
 
 ## Checkpoint
 
-- [ ] Three designs delivered within time, each with evaluation and
-      failure handling.
+- [ ] Three designs delivered within time, each with evaluation and failure handling.
 - [ ] You can explain when not to use an agent.

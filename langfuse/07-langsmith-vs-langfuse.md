@@ -5,7 +5,7 @@
 | Topic | LangSmith | Langfuse |
 | --- | --- | --- |
 | Licence | Proprietary | Open source |
-| Hosting | Cloud; self-hosting is an enterprise offering (From memory) | Cloud or free self-hosting |
+| Hosting | Cloud; self-hosting is enterprise (From memory) | Cloud or free self-hosting |
 | LangChain / LangGraph tracing | Environment variables only | Callback handler |
 | Plain Python tracing | `@traceable` | `@observe` |
 | Built on | LangChain's run tree | OpenTelemetry |
@@ -20,23 +20,19 @@
 
 ## Which to pick
 
-- **Already on LangGraph, small team, data location is not a constraint**:
-  LangSmith. Least setup.
-- **Customer data must stay on your servers, or you want no vendor lock-in**:
-  Langfuse self-hosted.
-- **Not using LangChain**: either works; Langfuse's OpenTelemetry base is
-  convenient.
-- **For interviews**: know one deeply and be able to explain the other. The
-  concepts transfer completely.
+- **On LangGraph, small team, data location no constraint** → LangSmith. Least setup.
+- **Customer data must stay on your servers, or no vendor lock-in** → Langfuse self-hosted.
+- **Not using LangChain** → either; Langfuse's OpenTelemetry base is convenient.
+- **Interviews** → know one deeply, explain the other. Concepts transfer completely.
 
 ## The concepts that transfer to any tool
 
-1. Trace every request with user, session, tenant and version attributes.
-2. Keep a versioned dataset built from real failures.
-3. Score with code first, judges second, humans to calibrate.
-4. Compare experiments before shipping a change.
-5. Sample and score production traffic.
-6. Feed failures back into the dataset.
+1. **Trace every request** with user, session, tenant, version attributes.
+2. **Versioned dataset** from real failures.
+3. **Score**: code first, judges second, humans to calibrate.
+4. **Compare experiments** before shipping.
+5. **Sample and score** production traffic.
+6. **Feed failures back** into the dataset.
 
 ## Langfuse cheat sheet
 

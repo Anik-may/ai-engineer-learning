@@ -1,6 +1,6 @@
 # MCP 04: Build a Server in Python
 
-Uses the MCP Python SDK **v2**. Docs: https://py.sdk.modelcontextprotocol.io
+MCP Python SDK **v2**. Docs: https://py.sdk.modelcontextprotocol.io
 
 ## v1 to v2: what changed
 
@@ -15,7 +15,7 @@ Uses the MCP Python SDK **v2**. Docs: https://py.sdk.modelcontextprotocol.io
 
 ## Setup
 
-Needs Python **3.11 or higher**.
+Python **3.11+**.
 
 ```bash
 uv init support-mcp && cd support-mcp
@@ -92,11 +92,10 @@ if __name__ == "__main__":
     mcp.run()          # stdio by default
 ```
 
-What the SDK does for you:
+SDK does for you:
 
-- Type hints and the docstring become the `inputSchema` and description.
-- The return value becomes both `content` and `structured_content`, and an
-  `outputSchema` is made from the return type.
+- **Type hints + docstring** → `inputSchema` and description.
+- **Return value** → both `content` and `structured_content`; return type → `outputSchema`.
 
 ## Errors
 
@@ -106,7 +105,7 @@ What the SDK does for you:
 | `MCPError(code=..., message=...)` (from `mcp`) | JSON-RPC error | No |
 | Any other exception | `is_error=True` with only "Error executing tool X" | Not the details |
 
-Rule: if a smarter model could avoid the error, raise `ToolError`.
+Rule: smarter model could avoid the error → `ToolError`.
 
 ## Run it
 
@@ -122,11 +121,9 @@ Or in code:
 mcp.run(transport="streamable-http", host="127.0.0.1", port=8000)
 ```
 
-Defaults: host `127.0.0.1`, port `8000`, path `/mcp`, request body limit
-4 MiB (`max_request_body_size=`).
+Defaults: host `127.0.0.1`, port `8000`, path `/mcp`, request body limit 4 MiB (`max_request_body_size=`).
 
-**stdio rule: never write to stdout.** stdout carries the protocol. One
-`print()` breaks it. Use `logging`.
+**stdio rule: never write to stdout.** stdout carries the protocol; one `print()` breaks it. Use `logging`.
 
 ## Progress
 
@@ -144,8 +141,7 @@ async def import_orders(file_url: str, ctx: Context) -> str:
 
 ## Ask the user (elicitation)
 
-The old `ctx.elicit()` **fails on `2026-07-28` connections**. Use a
-**resolver**: a function the SDK runs before your tool.
+Old `ctx.elicit()` **fails on `2026-07-28` connections**. Use a **resolver**: function the SDK runs before your tool.
 
 ```python
 from typing import Annotated
@@ -168,13 +164,10 @@ async def cancel_order(
     return f"Order {order_id} cancelled."
 ```
 
-- The model does not see `confirm` in the schema, so it cannot fake it.
-- The answer model must be flat: `str`, `int`, `float`, `bool` or a `Literal`.
-- If the user declines, the call fails. To handle that yourself, type the
-  parameter as `ElicitationResult[Confirm]`.
-- The SDK signs `requestState` with a key made at startup. With more than one
-  server copy, share a key:
-  `MCPServer("x", request_state_security=RequestStateSecurity(keys=[key]))`.
+- **`confirm` hidden from the schema** → model cannot fake it.
+- **Answer model flat**: `str`, `int`, `float`, `bool` or a `Literal`.
+- **User declines** → call fails. Handle it yourself: type the parameter as `ElicitationResult[Confirm]`.
+- **SDK signs `requestState`** with a startup key. Multiple server copies → share a key: `MCPServer("x", request_state_security=RequestStateSecurity(keys=[key]))`.
 
 ## Add it to an existing web app
 
@@ -193,8 +186,7 @@ async def lifespan(app):
 app = Starlette(routes=[Mount("/", app=mcp_app)], lifespan=lifespan)
 ```
 
-Without the lifespan step, the first request fails with
-"Task group is not initialized". Put your own routes **before** `Mount("/")`.
+No lifespan step → first request fails with "Task group is not initialized". Own routes go **before** `Mount("/")`.
 
 ## Connect to a desktop host
 
@@ -204,17 +196,17 @@ Without the lifespan step, the first request fails with
     "args": ["--directory", "/FULL/PATH/support-mcp", "run", "server.py"] } } }
 ```
 
-Use full paths. You may need the full path to `uv` (`which uv`).
+Full paths. Maybe the full path to `uv` too (`which uv`).
 
 ## Server checklist
 
-1. Check every input yourself, even with a schema.
-2. Raise `ToolError` with advice the model can use.
-3. Make writes safe to retry.
-4. Limit and paginate results.
-5. Put timeouts on calls to other services.
-6. Keep no per-connection state. Use handles.
-7. Log to stderr. Never put secrets in descriptions or results.
+1. **Validate every input** yourself, even with a schema.
+2. **`ToolError`** with actionable advice.
+3. **Writes safe to retry.**
+4. **Limit and paginate** results.
+5. **Timeouts** on calls to other services.
+6. **No per-connection state** → handles.
+7. **Log to stderr.** No secrets in descriptions or results.
 
 ## Exercise
 

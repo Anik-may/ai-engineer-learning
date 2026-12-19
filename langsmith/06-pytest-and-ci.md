@@ -1,6 +1,6 @@
 # LangSmith 06: Pytest and CI
 
-Evaluations are most useful when they run automatically on every change.
+Evals are most useful run **automatically on every change**.
 
 ## Pytest integration (Verified)
 
@@ -29,11 +29,11 @@ def test_refund_policy():
 
 What happens:
 
-- Each decorated test is synced to a dataset example.
-- Each run is traced and added to an experiment.
-- Pass or fail is recorded under the `pass` feedback key.
+- Each decorated test → synced to a dataset example.
+- Each run → traced, added to an experiment.
+- Pass/fail → `pass` feedback key.
 
-Wrap judge calls so they are traced separately from the app:
+Wrap judge calls → traced separately from the app:
 
 ```python
 with t.trace_feedback():
@@ -72,10 +72,9 @@ def test_answers(question, must_contain):
 | Use | When |
 | --- | --- |
 | `client.evaluate()` | Large datasets, score distributions, comparing experiments |
-| pytest | Each case has its own assertion; you want a red or green build |
+| pytest | Per-case assertions; red/green build |
 
-Most teams use both: pytest for a small must-pass set, `evaluate()` for the
-full quality report.
+Most teams use **both**: pytest for small must-pass set, `evaluate()` for full quality report.
 
 ## GitHub Actions
 
@@ -105,7 +104,7 @@ jobs:
 
 ## Gating a release on scores
 
-For `evaluate()` runs, read the results and fail the job below a threshold:
+`evaluate()` runs: read results, fail job below threshold:
 
 ```python
 import sys
@@ -119,14 +118,14 @@ sys.exit(0 if score >= 0.85 else 1)
 
 ## Keeping CI cheap and stable
 
-1. Run the small `smoke` split on every pull request; the full set nightly.
-2. Cache model responses for unchanged inputs where your tests allow it.
-3. Set temperature 0 for the app under test.
-4. Use thresholds with a margin, not exact scores; LLM output varies.
-5. Limit concurrency so you do not hit provider rate limits.
+1. **`smoke` split** every PR; full set nightly.
+2. **Cache responses** for unchanged inputs where tests allow.
+3. **Temperature 0** for app under test.
+4. **Thresholds with margin**, not exact scores; LLM output varies.
+5. **Limit concurrency** → avoid provider rate limits.
 
 ## Exercise
 
-1. Write 10 pytest cases for your agent's must-not-break behaviour.
-2. Add the workflow above to your project repository.
-3. Break the prompt on purpose and confirm the build fails.
+1. Write 10 pytest cases for must-not-break behaviour.
+2. Add the workflow above to your repo.
+3. Break the prompt on purpose → confirm build fails.

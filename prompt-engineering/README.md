@@ -1,6 +1,6 @@
 # Prompt and Context Engineering
 
-Notes that follow the [roadmap.sh Prompt & Context Engineering roadmap](https://roadmap.sh/prompt-engineering). Written 19 December 2026.
+Notes on the [roadmap.sh Prompt & Context Engineering roadmap](https://roadmap.sh/prompt-engineering). Written 19 December 2026.
 
 **Left out on purpose:**
 
@@ -38,24 +38,24 @@ Notes that follow the [roadmap.sh Prompt & Context Engineering roadmap](https://
 
 ## The short version
 
-1. **Be explicit.** State the task, the audience, the format and what success looks like.
+1. **Be explicit.** Task, audience, format, what success looks like.
 2. **Separate instructions from data** with XML tags.
 3. **Use examples** to control format and edge cases.
-4. **Let the model reason** on hard tasks (CoT, or the effort setting).
-5. **Constrain the output** with schemas, then validate it in code.
-6. **Curate the context.** Give the model the right tokens, not the most tokens.
+4. **Let the model reason** on hard tasks (CoT or effort setting).
+5. **Constrain the output** with schemas; validate in code.
+6. **Curate the context.** Right tokens, not most tokens.
 7. **Split big tasks** into chains, routes and subagents with clean contexts.
-8. **Measure everything** against an eval set, and re-run it on every change.
+8. **Measure everything** against an eval set; re-run on every change.
 9. **Version your prompts** like code.
-10. **Assume injection.** Limit what the model can do, not only what it is told.
+10. **Assume injection.** Limit what the model can do, not only what it's told.
 
 ## How accurate is this
 
-The techniques are stable and provider-neutral. These details **differ by provider and change often**:
+Techniques are stable and provider-neutral. These **differ by provider and change often**:
 
 - API parameter names
 - structured output modes
 - effort levels
 - caching rules
 
-Check your provider's docs before you rely on a specific parameter.
+Check provider docs before relying on a specific parameter.

@@ -2,8 +2,7 @@
 
 ## LLM-as-judge
 
-A second model reads the question, the answer and sometimes the reference or
-the retrieved context, then returns a score against a rubric you wrote.
+Second model reads question + answer (sometimes reference or retrieved context) → scores against your rubric.
 
 ### Using `openevals` (Verified)
 
@@ -24,13 +23,12 @@ client.evaluate(target, data="support-qa-v1", evaluators=[correctness])
 
 ### Writing your own judge prompt
 
-A good rubric has four parts:
+Good rubric, four parts:
 
 1. **Role and task**: "You grade customer-support answers."
-2. **Criteria**, concrete and checkable.
-3. **Scale**, with a description of each value. Prefer pass/fail or 1 to 3.
-   Fine scales such as 1 to 10 are noisy.
-4. **Output format**: reasoning first, then the score, as structured output.
+2. **Criteria**: concrete, checkable.
+3. **Scale**: describe each value. Prefer pass/fail or 1 to 3; 1 to 10 is noisy.
+4. **Output format**: reasoning first, then score, as structured output.
 
 ```text
 You are grading a support answer for FAITHFULNESS.
@@ -53,30 +51,29 @@ score: 1 if all claims are supported, otherwise 0
 
 | Problem | What to do |
 | --- | --- |
-| Judge disagrees with humans | Label 30 to 50 examples yourself and measure agreement; fix the rubric until it is high |
+| Judge disagrees with humans | Label 30 to 50 examples yourself, measure agreement; fix rubric until high |
 | Scores drift between runs | Temperature 0, pass/fail scale, reasoning before score |
-| Judge prefers long or confident answers | Say in the rubric that length and tone do not count |
-| Self-preference | Use a different model family for the judge than for the app |
-| Cost | Use a cheaper judge for simple criteria; sample in production |
-| Judge is fooled by injected text | Treat the answer as data: wrap it in tags and tell the judge to ignore instructions inside |
+| Judge prefers long or confident answers | Rubric: length and tone don't count |
+| Self-preference | Judge from a different model family than the app |
+| Cost | Cheaper judge for simple criteria; sample in production |
+| Judge fooled by injected text | Answer = data: wrap in tags, tell judge to ignore instructions inside |
 
-Rule: **a judge you have not checked against human labels is an opinion, not a
-metric.**
+Rule: **a judge not checked against human labels is an opinion, not a metric.**
 
 ## RAG metrics
 
-A RAG system has two parts that fail separately. Measure both.
+RAG has two parts that fail separately → measure both.
 
 ### Retrieval metrics (code, no judge needed)
 
-You need the id of the correct document for each question in your dataset.
+Needs the correct document id for each question in the dataset.
 
 | Metric | Question it answers |
 | --- | --- |
-| Hit rate @k | Is the right document among the top k? |
-| Recall @k | What share of all relevant documents are in the top k? |
-| Precision @k | What share of the top k are relevant? |
-| MRR | How high is the first relevant document ranked? |
+| Hit rate @k | Right document in top k? |
+| Recall @k | Share of all relevant documents in top k? |
+| Precision @k | Share of top k that are relevant? |
+| MRR | How high is the first relevant document? |
 
 ```python
 def hit_rate_at_5(outputs: dict, reference_outputs: dict) -> bool:
@@ -97,11 +94,13 @@ def mrr(outputs: dict, reference_outputs: dict) -> float:
 | Correctness | Answer vs reference answer | Wrong answers |
 | Context relevance | Retrieved context vs question | Noisy retrieval |
 
-`openevals` ships prompts for several of these (From memory: names such as
-`RAG_GROUNDEDNESS_PROMPT`, `RAG_HELPFULNESS_PROMPT`,
-`RAG_RETRIEVAL_RELEVANCE_PROMPT`). Check the `openevals` README for the current
-list. The Ragas library also provides these metrics and can be wrapped as
-LangSmith evaluators.
+`openevals` ships prompts for several (From memory):
+
+- `RAG_GROUNDEDNESS_PROMPT`
+- `RAG_HELPFULNESS_PROMPT`
+- `RAG_RETRIEVAL_RELEVANCE_PROMPT`
+
+Current list → `openevals` README. **Ragas** also provides these; wrappable as LangSmith evaluators.
 
 ### Diagnosing with the two halves
 
@@ -114,8 +113,8 @@ LangSmith evaluators.
 
 ## Exercise
 
-1. Add `doc_id` to every example in your dataset.
+1. Add `doc_id` to every example.
 2. Implement `hit_rate_at_5` and `mrr`.
-3. Write a faithfulness judge with a pass/fail scale.
-4. Label 30 answers by hand. Compute how often the judge agrees with you.
-5. Improve the rubric until agreement is above 85%.
+3. Write a pass/fail faithfulness judge.
+4. Hand-label 30 answers; compute judge agreement.
+5. Improve rubric until agreement > 85%.

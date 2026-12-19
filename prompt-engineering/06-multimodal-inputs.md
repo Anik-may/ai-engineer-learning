@@ -4,14 +4,14 @@ Roadmap node: **Multimodal Inputs**.
 
 ## What it means
 
-Many models accept these alongside text:
+Many models accept, alongside text:
 
 - **images**
 - **PDFs**
 - **audio**
 - **video**
 
-The media is converted to tokens and costs context like text does. A large image or a long PDF can use thousands of tokens.
+Media becomes tokens and costs context like text. A large image or long PDF can use thousands.
 
 ## Prompting with images
 
@@ -32,33 +32,33 @@ messages = [{
 
 Rules:
 
-- **Put the image before the question.** Like long documents, media first and the task after usually works best.
-- **Say what the image is.** "This is an X-ray / a receipt / a UI mock" sets the right interpretation.
-- **Point to regions.** "Top-right chart", "the second table". For several images, label them: "Image 1: before. Image 2: after."
-- **Ask the model to describe before it judges.** "First transcribe all the text you see, then answer." This reduces misreading.
-- **Use enough resolution** for small text, but don't send 8K images. Resize to what the task needs to save tokens.
-- **Crop** to the relevant area when you can. It beats asking the model to "focus".
+- **Image before question.** Like long documents: media first, task after.
+- **Say what it is.** "This is an X-ray / a receipt / a UI mock" → right interpretation.
+- **Point to regions.** "Top-right chart", "the second table". Several images → label them: "Image 1: before. Image 2: after."
+- **Describe before judging.** "First transcribe all the text you see, then answer." → less misreading.
+- **Enough resolution** for small text, but no 8K images. Resize to task needs → saves tokens.
+- **Crop** to the relevant area. Beats asking the model to "focus".
 
 ## Documents (PDF)
 
-- Native PDF input lets the model see both the text and the layout (tables, charts).
-- For long PDFs, ask for **page numbers or quotes** in the answer so you can check them.
-- For pure-text documents, extracting the text yourself is cheaper and gives you more control.
+- **Native PDF input** → model sees text and layout (tables, charts).
+- **Long PDFs** → ask for **page numbers or quotes** to check against.
+- **Pure-text documents** → extract text yourself: cheaper, more control.
 
 ## Audio and video
 
-- Audio is usually transcribed first, either by the model or by a speech-to-text service. Prompt the text model on the transcript.
-- Video is often sampled into frames. Give timestamps and ask about specific moments.
+- **Audio** usually transcribed first (by the model or a speech-to-text service); prompt on the transcript.
+- **Video** often sampled into frames. Give timestamps, ask about specific moments.
 
 ## Known weak spots
 
 | Weakness | Mitigation |
 | --- | --- |
-| Counting many objects | Ask the model to list items one by one, or use a detector |
+| Counting many objects | List items one by one, or use a detector |
 | Exact spatial positions or measurements | Use specialised CV tools |
-| Tiny or blurry text | Upscale or crop. Ask the model to mark unclear text as `[unclear]` |
+| Tiny or blurry text | Upscale or crop; mark unclear text as `[unclear]` |
 | Hallucinated details | "Only describe what is visible; say if unsure" |
-| Charts with many series | Ask for the values first, then the analysis |
+| Charts with many series | Values first, then analysis |
 
 ## Template: structured extraction from an image
 

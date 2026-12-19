@@ -1,7 +1,6 @@
 # Langfuse 03: LangChain and LangGraph Integration
 
-Unlike LangSmith, Langfuse does not trace LangChain through environment
-variables alone. You pass a callback handler.
+Unlike LangSmith, env vars alone don't trace LangChain → pass a **callback handler**.
 
 ## The callback handler (Verified)
 
@@ -16,14 +15,19 @@ agent.invoke(
 )
 ```
 
-The same pattern works for chains, LangGraph graphs and agents. Every node,
-model call and tool call becomes an observation.
+Same pattern for:
 
-Requirements: Python SDK v5 and `langchain-core>=1`.
+- chains
+- LangGraph graphs
+- agents
+
+Every **node, model call, tool call** → an observation.
+
+**Requires**: Python SDK v5, `langchain-core>=1`.
 
 ## User, session and tags (Verified)
 
-Option A, through LangChain metadata:
+**Option A**: LangChain metadata:
 
 ```python
 config = {
@@ -37,7 +41,7 @@ config = {
 graph.invoke(inputs, config=config)
 ```
 
-Option B, through the SDK:
+**Option B**: SDK:
 
 ```python
 from langfuse import propagate_attributes
@@ -52,8 +56,7 @@ with propagate_attributes(
 
 ## Streaming
 
-Pass the same config to `stream` or `astream`. The trace is completed when
-the stream ends.
+Same config to `stream` / `astream`. Trace completes when the stream ends.
 
 ```python
 async for chunk in graph.astream(inputs, config={"callbacks": [langfuse_handler]}):
@@ -62,8 +65,7 @@ async for chunk in graph.astream(inputs, config={"callbacks": [langfuse_handler]
 
 ## FastAPI pattern
 
-Create one handler at startup and reuse it; set per-request attributes
-around the call.
+**One handler** at startup, reused; **per-request attributes** around the call.
 
 ```python
 from fastapi import FastAPI
@@ -88,13 +90,11 @@ async def chat(req: ChatRequest):
     return result
 ```
 
-On shutdown, call `langfuse.flush()` (From memory: or `langfuse.shutdown()`).
+**Shutdown** → `langfuse.flush()` (From memory: or `langfuse.shutdown()`).
 
 ## Mixing decorators and the handler
 
-If part of your code is plain Python and part is LangChain, decorate the
-outer function with `@observe` and pass the handler to the inner LangChain
-call. The LangChain observations nest under the decorated function's span.
+Plain Python + LangChain → **`@observe`** on the outer function, **handler** on the inner LangChain call. LangChain observations nest under the decorated span.
 
 ## Using a Langfuse prompt in LangChain (From memory)
 
@@ -109,18 +109,15 @@ prompt = ChatPromptTemplate.from_messages(
 prompt.metadata = {"langfuse_prompt": lf_prompt}
 ```
 
-Confirm the linking step in the docs page "Link prompts to traces".
+Confirm linking in docs page "Link prompts to traces".
 
 ## Running LangSmith and Langfuse together
 
-They do not conflict. LangSmith traces through environment variables;
-Langfuse through the callback. Useful while comparing the two. Turn one off
-in production to avoid paying the overhead twice.
+**No conflict**: LangSmith via env vars, Langfuse via callback. Useful for comparing. **In production**, turn one off → avoid double overhead.
 
 ## Exercise
 
 1. Add `CallbackHandler` to your LangGraph agent.
 2. Pass user id, session id and tenant id.
 3. Trigger a tool error on purpose and find it in the trace.
-4. Compare the same request in LangSmith and Langfuse. Note what each shows
-   that the other does not.
+4. Compare the same request in LangSmith and Langfuse. Note what each shows that the other doesn't.

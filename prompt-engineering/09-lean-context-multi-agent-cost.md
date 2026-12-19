@@ -15,33 +15,33 @@ Roadmap nodes:
 
 ## Context rot
 
-As the context gets longer, the model gets **worse at using it**:
+Longer context → model **worse at using it**:
 
 - recall of specific details drops
-- instructions given early lose force
-- the model gets distracted by old material
+- early instructions lose force
+- old material distracts
 
-A model with a 1M-token window doesn't handle a full 1M-token window as well as it handles 20k well-chosen tokens.
+A 1M-token window, full, is handled worse than 20k well-chosen tokens.
 
 Signs:
 
-- the agent repeats earlier actions
-- it forgets constraints from the start
-- it mixes up files
+- agent repeats earlier actions
+- forgets early constraints
+- mixes up files
 - quality drops late in long sessions
 
 ## Context compaction
 
-Compaction replaces old context with a **shorter version** that keeps what still matters.
+Replace old context with a **shorter version** keeping what still matters.
 
 | Technique | How |
 | --- | --- |
-| Summarise history | When the context reaches about 70 to 80% of the limit, summarise older turns into a `<summary>` block and drop the raw turns |
-| Clear tool results | Old tool outputs (file dumps, search results) are the cheapest thing to remove. Keep a one-line note: "read auth.ts (login flow)" |
-| Structured notes | The agent keeps `notes.md` / `progress.md` outside the context and reloads it as needed |
-| Fresh start + handoff | End the session with a handoff note and start a new context from it |
+| Summarise history | At ~70 to 80% of the limit, summarise older turns into a `<summary>` block, drop raw turns |
+| Clear tool results | Old tool outputs (file dumps, search results) are cheapest to remove. Keep a one-line note: "read auth.ts (login flow)" |
+| Structured notes | Agent keeps `notes.md` / `progress.md` outside context, reloads as needed |
+| Fresh start + handoff | End session with a handoff note, start new context from it |
 
-A compaction prompt:
+Compaction prompt:
 
 ```
 Summarise the conversation so far for your future self, who will continue the task.
@@ -50,13 +50,13 @@ next steps, and any user preferences. Drop: exploration that led nowhere and raw
 tool output. Max 400 words.
 ```
 
-Risk: the summary can lose a detail that turns out to matter. Keep the key facts (ids, paths, numbers) verbatim.
+Risk: summary loses a detail that matters. Keep key facts (ids, paths, numbers) verbatim.
 
 ## Context across agents
 
 ### Context isolation
 
-Give each sub-task its **own clean context window**. A subagent explores (reads 30 files, runs 10 searches), then returns a **short result**. The orchestrator never sees the noise, so its context stays lean.
+Each sub-task gets its **own clean context window**. Subagent explores (reads 30 files, runs 10 searches), returns a **short result**. Orchestrator never sees the noise → stays lean.
 
 ```
 Orchestrator (lean: goal, plan, results)
@@ -65,13 +65,13 @@ Orchestrator (lean: goal, plan, results)
  └── Subagent C: "draft migration plan" → returns plan
 ```
 
-Isolation also contains damage: a poisoned or confused subagent doesn't contaminate the main thread.
+Also contains damage: a poisoned or confused subagent doesn't contaminate the main thread.
 
 ### Briefing subagents
 
-A subagent knows **only what you tell it**. A bad brief is the most common reason multi-agent setups fail.
+Subagent knows **only what you tell it**. Bad brief = most common multi-agent failure.
 
-A good brief includes:
+Good brief:
 
 ```
 Goal:        What to find or do, and why it matters
@@ -86,43 +86,43 @@ Bad brief: "Look into the billing bug." Good brief: "Find why `invoice.total` is
 
 ### Multi-agent context sharing
 
-Ways for agents to share state:
+Sharing state:
 
 | Pattern | How | Trade-off |
 | --- | --- | --- |
-| Return values | Subagent returns a summary to its parent | Simple. The parent controls everything |
-| Shared files / scratchpad | Agents read and write `plan.md`, `findings.md` | Persistent, but agents can overwrite each other |
-| Shared memory store | DB / vector store with namespaced keys | Scales, but needs conflict rules |
+| Return values | Subagent returns a summary to its parent | Simple; parent controls everything |
+| Shared files / scratchpad | Agents read and write `plan.md`, `findings.md` | Persistent; agents can overwrite each other |
+| Shared memory store | DB / vector store with namespaced keys | Scales; needs conflict rules |
 | Message passing | Agents send messages to each other | Flexible, harder to debug |
 
 Rules:
 
 - prefer **summaries over raw transcripts**
 - give each agent **only the context its role needs**
-- log every handoff so you can trace failures
+- log every handoff to trace failures
 
-Multi-agent setups use many more tokens than a single agent, so use them only when the task really parallelises.
+Multi-agent uses many more tokens than single agent → only when the task really parallelises.
 
 ## Prompt caching
 
-Providers can cache the **processed prompt prefix**. When the next request starts with the exact same tokens, the cached part is much cheaper and faster.
+Providers cache the **processed prompt prefix**. Next request starts with the exact same tokens → cached part much cheaper and faster.
 
-How to benefit:
+How:
 
-- **Put the stable parts first:**
+- **Stable parts first:**
   - system prompt
   - tool definitions
   - examples
   - big reference docs
-- **Put the variable parts last:** user message, timestamps.
-- **Keep the prefix byte-for-byte identical.** A timestamp, random id or reordered tools at the top breaks the cache for everything after it.
-- Mark cache breakpoints where the API requires it (some providers cache automatically, others need explicit markers).
-- Caches expire after a few minutes without use (TTLs vary by provider). Caching pays off for high-traffic or multi-turn workloads.
-- Watch the cache-read and cache-write token counts in the API response to confirm it works.
+- **Variable parts last:** user message, timestamps.
+- **Prefix byte-for-byte identical.** A timestamp, random id or reordered tools at the top breaks the cache for everything after.
+- **Cache breakpoints** where the API requires (some cache automatically, others need explicit markers).
+- **Expiry:** a few minutes unused (TTLs vary by provider). Pays off for high-traffic or multi-turn workloads.
+- **Verify** via cache-read and cache-write token counts in the API response.
 
 ## Context budgeting
 
-Treat the window like a budget: give each part a share and enforce it in code.
+Window = budget: each part gets a share, enforced in code.
 
 ```
 Window: 200k tokens (example)        Budget
@@ -139,13 +139,13 @@ Headroom                              rest
 
 Practices:
 
-- **Count tokens** before each call and trim the lowest-value parts first, in this order:
+- **Count tokens** before each call; trim lowest-value first:
   1. old tool output
   2. old history
   3. lower-ranked docs
-- **Cap tool output size.** Truncate it with a note ("showing 50 of 2,300 rows, use filters").
-- **Track cost per request** and per user. Long contexts quietly multiply your bill.
-- **Choose the model per step:** cheap/fast for routing and extraction, strong for reasoning (file 05).
+- **Cap tool output.** Truncate with a note ("showing 50 of 2,300 rows, use filters").
+- **Track cost per request** and per user. Long contexts quietly multiply the bill.
+- **Model per step:** cheap/fast for routing and extraction, strong for reasoning (file 05).
 - **Latency levers:**
   - shorter prompts
   - caching

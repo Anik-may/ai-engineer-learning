@@ -18,7 +18,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-What you pass to `Client(...)` decides the transport:
+Argument to `Client(...)` → transport:
 
 | You pass | Transport |
 | --- | --- |
@@ -29,20 +29,17 @@ What you pass to `Client(...)` decides the transport:
 
 Good to know:
 
-- `call_tool` returns `content`, `structured_content` and `is_error`.
-- A failed tool is **not** an exception. Check `is_error`.
-- `MCPError` is raised only for protocol errors.
-- List methods take `cursor=`. Loop until `next_cursor` is `None`.
-- For auth headers, build an `httpx2.AsyncClient(headers=..., timeout=...)`
-  and pass it as `http_client`. Set the timeout: the plain default is 5
-  seconds, too short for slow tools.
-- To answer elicitation, pass `elicitation_callback=` to `Client`. The client
-  then does the MRTR retry for you.
-- `mode="auto"` (default) works with both old and new servers.
+- `call_tool` returns `content`, `structured_content`, `is_error`.
+- **Failed tool ≠ exception** → check `is_error`.
+- **`MCPError`** only for protocol errors.
+- **Pagination**: list methods take `cursor=`; loop until `next_cursor` is `None`.
+- **Auth headers**: build `httpx2.AsyncClient(headers=..., timeout=...)`, pass as `http_client`. Set the timeout: default 5 seconds, too short for slow tools.
+- **Elicitation**: pass `elicitation_callback=` to `Client` → client does the MRTR retry.
+- **`mode="auto"`** (default) works with old and new servers.
 
 ## The agent loop by hand
 
-Interviews test this loop. Learn it.
+Interviews test this loop.
 
 ```python
 async with Client(url) as mcp_client:
@@ -67,13 +64,11 @@ async with Client(url) as mcp_client:
             messages.append({"role": "tool", "tool_call_id": call.id, "content": output})
 ```
 
-In words: list tools → give the schemas to the model → model picks a tool →
-host checks rules and asks the user → client calls the server → result goes
-back to the model → repeat. Add a step limit so it cannot loop forever.
+List tools → schemas to model → model picks tool → host checks rules, asks user → client calls server → result back to model → repeat. **Add a step limit** → no infinite loop.
 
 ## LangChain
 
-MCP support is now inside LangChain (`langchain[mcp]>=1.4.0`, still beta).
+MCP support built into LangChain (`langchain[mcp]>=1.4.0`, still beta).
 
 ```bash
 pip install "langchain[mcp]"
@@ -94,17 +89,13 @@ async with MCPAdapter("https://example.com/mcp") as adapter:   # remote server
 stdio = MCPAdapter(Path("server.py"))    # local server over stdio
 ```
 
-For several servers, pass one config dict: `{"mcpServers": {...}}`
-(**Not checked**: see the LangChain "MCP connections" page for the exact
-shape.)
+Several servers → one config dict: `{"mcpServers": {...}}` (**Not checked**: see the LangChain "MCP connections" page for the exact shape.)
 
-Old tutorials use `langchain-mcp-adapters` and `MultiServerMCPClient`. That
-is the way before v1.4.0. Know the name, do not use it in new code.
+Old tutorials: `langchain-mcp-adapters` and `MultiServerMCPClient` (pre-v1.4.0). Know the name; not for new code.
 
 ## LangGraph: pause for human approval
 
-MCP tools become normal LangChain tools, so they work in a graph.
-(**Not checked** against current LangGraph docs. Confirm the names.)
+MCP tools = normal LangChain tools → work in a graph. (**Not checked** against current LangGraph docs. Confirm the names.)
 
 ```python
 from langgraph.graph import StateGraph, MessagesState, START, END
@@ -134,7 +125,7 @@ graph.invoke({"messages": [("user", "Cancel order A100")]}, cfg)   # stops and w
 graph.invoke(Command(resume="approve"), cfg)                       # continues
 ```
 
-The checkpointer saves the paused run, so it can continue later.
+Checkpointer saves the paused run → resumable later.
 
 ## What a good host does
 
@@ -151,13 +142,12 @@ The checkpointer saves the paused run, so it can continue later.
 
 ## Too many tools
 
-Loading every tool from many servers fills the context and confuses the
-model. Fixes:
+Every tool from many servers → full context, confused model. Fixes:
 
-1. Connect only the servers the task needs.
-2. Filter tools by name before giving them to the model.
-3. Use a router: first pick a category, then load only its tools.
-4. Keep descriptions short and clearly different from each other.
+1. **Connect only needed servers.**
+2. **Filter tools by name** before the model sees them.
+3. **Router**: pick a category, then load only its tools.
+4. **Short, distinct descriptions.**
 
 ## Exercise
 

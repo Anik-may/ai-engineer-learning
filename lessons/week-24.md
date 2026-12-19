@@ -2,41 +2,46 @@
 
 ## Goal
 
-Tell the Omnichan story in five minutes with numbers, answer behavioural
-questions with structure, and pass a quick ML theory screen.
+- Tell the Omnichan story in five minutes, with numbers.
+- Answer behavioural questions with structure.
+- Pass a quick ML theory screen.
 
 ## Part 1: the five-minute project walkthrough
 
-Almost every interview starts with "tell me about a project". Prepare one
-flagship answer (Omnichan) and two shorter ones (portfolio projects).
+Almost every interview opens with "tell me about a project". Prepare **one flagship** (Omnichan) and **two shorter** (portfolio projects).
 
 Structure:
 
 | Part | Seconds | Content |
 | --- | --- | --- |
-| Context | 30 | What the product does and who uses it |
+| Context | 30 | What the product does, who uses it |
 | Your role | 20 | What you personally built |
-| Architecture | 60 | The main components and data flow |
+| Architecture | 60 | Main components and data flow |
 | Hardest problem | 90 | One real difficulty, what you tried, what worked |
 | Trade-offs | 45 | A decision you made and what you gave up |
 | Results | 30 | Numbers |
 | Next | 25 | What you would improve |
 
-For Omnichan, good "hardest problem" candidates from your CV:
+Omnichan "hardest problem" candidates from your CV:
 
-- usage-based billing that never loses or double-counts usage
-  (idempotency keys, local save before sending, daily reconciliation),
-- one agent answering across web, WhatsApp, Messenger and email,
-- tenant isolation with a separate database per customer,
-- handing off from the AI agent to a human in one shared inbox.
+- usage-based billing that never loses or double-counts usage (idempotency keys, local save before sending, daily reconciliation)
+- one agent answering across web, WhatsApp, Messenger and email
+- tenant isolation with a separate database per customer
+- AI agent → human handoff in one shared inbox
 
-Pick the one you understand most deeply. Expect follow-ups three levels down.
+Pick the one you understand most deeply. Expect follow-ups **three levels down**.
 
-Get the numbers now, from real data: tenants, conversations per day, share
-resolved without a human, response time, cost per conversation. If you
-cannot share exact figures, give ranges or relative changes. Do not invent.
+Get numbers now, from real data:
 
-Likely follow-ups to prepare:
+- tenants
+- conversations per day
+- share resolved without a human
+- response time
+- cost per conversation
+
+Can't share exact figures → give ranges or relative changes. **Never invent.**
+
+Likely follow-ups:
 
 1. Why LangGraph and not a simple chain?
 2. How do you know the agent's answers are correct?
@@ -47,10 +52,9 @@ Likely follow-ups to prepare:
 
 ## Part 2: behavioural questions
 
-Use **STAR**: Situation, Task, Action, Result. Keep to two minutes. Say "I",
-not "we", for your own actions.
+Use **STAR**: Situation, Task, Action, Result. Two minutes max. Say **"I"**, not "we", for your own actions.
 
-Prepare one true story for each:
+One true story for each:
 
 | Theme | Example question |
 | --- | --- |
@@ -66,17 +70,17 @@ Prepare one true story for each:
 Also prepare:
 
 - **Why this company?** One specific thing about their product.
-- **Why leave your current job?** Positive framing: growth, scope. Never
-  criticise your employer.
-- **Salary expectation**: research the range; give a range; anchor on value.
-- **Questions for them** (always ask): What does the first 90 days look
-  like? How do you evaluate your AI features? What is the hardest technical
-  problem the team has now? How are decisions made between product and
-  engineering?
+- **Why leave your current job?** Positive framing: growth, scope. Never criticise your employer.
+- **Salary expectation** → research the range; give a range; anchor on value.
+- **Questions for them** (always ask):
+  - What does the first 90 days look like?
+  - How do you evaluate your AI features?
+  - What is the hardest technical problem the team has now?
+  - How are decisions made between product and engineering?
 
 ## Part 3: ML and LLM theory quick review
 
-Answer each in under a minute.
+Each in under a minute.
 
 Fundamentals:
 
@@ -101,8 +105,7 @@ LLMs:
 
 Systems:
 
-16. How vector search works (approximate nearest neighbour, HNSW at a high
-    level).
+16. How vector search works (approximate nearest neighbour, HNSW at a high level).
 17. Hybrid search and reranking.
 18. Function calling: how the model "calls" a tool.
 19. Structured output and how to guarantee valid JSON.
@@ -114,11 +117,11 @@ Systems:
 
 ## Do
 
-1. Write the Omnichan walkthrough; cut it until it fits five minutes.
+1. Write the Omnichan walkthrough; cut until it fits five minutes.
 2. Record it three times. Listen for filler and vague claims.
 3. Write eight STAR stories as bullet points, not scripts.
 4. Record answers to the 24 theory questions; redo any over one minute.
-5. Write three questions to ask each company you apply to.
+5. Write three questions for each company you apply to.
 
 ## Checkpoint
 

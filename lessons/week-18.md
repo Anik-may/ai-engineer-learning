@@ -1,45 +1,38 @@
 # Week 18: Fine-Tuning (Project 4, Part 1)
 
-General knowledge. Fine-tuning libraries move quickly: treat the code below
-as a pattern and check the current `transformers` and `peft` documentation
-for exact arguments before running it.
+General knowledge. Fine-tuning libraries move fast: code below is a pattern; check current `transformers` and `peft` docs for exact arguments.
 
 ## Goal
 
-Fine-tune a small model on your dataset and beat the week 17 baselines.
+Fine-tune a small model on your dataset; beat the week 17 baselines.
 
 ## When to fine-tune
 
-Try in this order. Stop at the first one that works.
+Try in order; stop at the first that works.
 
 | Step | Use when |
 | --- | --- |
 | 1. Better prompt | Always first |
-| 2. Few-shot examples | The task needs a style or format |
-| 3. RAG | The model lacks knowledge |
-| 4. Fine-tuning | You need consistent behaviour, lower latency or cost, a narrow task, or a small model to match a big one |
+| 2. Few-shot examples | Task needs a style or format |
+| 3. RAG | Model lacks knowledge |
+| 4. Fine-tuning | Need consistent behaviour, lower latency/cost, a narrow task, or a small model matching a big one |
 
-Fine-tuning teaches **behaviour**, not facts. For facts, use RAG.
+Fine-tuning teaches **behaviour**, not facts. Facts → RAG.
 
 ## Two fine-tuning routes for this project
 
 | Route | Model | Result |
 | --- | --- | --- |
-| A. Encoder classifier | A BERT-style multilingual or Bangla encoder | Tiny, very fast, very cheap; best for pure classification |
-| B. Small LLM with LoRA | A small open instruction-tuned model | Flexible; can output label plus reason |
+| A. Encoder classifier | BERT-style multilingual or Bangla encoder | Tiny, very fast, very cheap; best for pure classification |
+| B. Small LLM with LoRA | Small open instruction-tuned model | Flexible; can output label plus reason |
 
-Do A first. It usually wins for classification and trains on a free GPU in
-minutes.
+Do **A first**: usually wins for classification; trains on a free GPU in minutes.
 
 ## Full fine-tuning versus LoRA
 
-- **Full fine-tuning** updates every weight. Costly for large models; fine
-  for small encoders.
-- **LoRA** freezes the model and trains small low-rank matrices added to
-  some layers. Trains well under 1% of the parameters, needs far less
-  memory, and produces a small adapter file.
-- **QLoRA** loads the base model in 4-bit precision and trains LoRA adapters
-  on top, so larger models fit on small GPUs.
+- **Full fine-tuning** → updates every weight. Costly for large models; fine for small encoders.
+- **LoRA** → freezes the model, trains small low-rank matrices added to some layers. Well under 1% of parameters, far less memory, small adapter file.
+- **QLoRA** → base model in 4-bit, LoRA adapters on top → larger models fit on small GPUs.
 
 ## Route A: encoder classifier
 
@@ -97,10 +90,13 @@ model = get_peft_model(base_model, config)
 model.print_trainable_parameters()
 ```
 
-Format each example as a chat with the model's own chat template: system
-instruction, user message, assistant label. Train with a supervised
-fine-tuning trainer (for example `trl`'s `SFTTrainer`). Check the docs for
-your model's target module names.
+Format each example with the model's own **chat template**:
+
+- system instruction
+- user message
+- assistant label
+
+Train with a supervised fine-tuning trainer (e.g. `trl`'s `SFTTrainer`). Check docs for your model's target module names.
 
 ## Hyperparameters and what they do
 
@@ -112,13 +108,19 @@ your model's target module names.
 | LoRA rank `r` | 8 to 16 | Overfits, larger adapter | Cannot learn the task |
 | Max length | 128 to 512 | Slow, memory | Truncates input |
 
-Change one at a time and log every run.
+Change **one at a time**; log every run.
 
 ## Experiment tracking
 
-Record for each run: commit, dataset version, hyperparameters, validation
-metrics, training time. Use MLflow or Weights & Biases, or a simple CSV.
-Unlogged experiments cannot be compared or reproduced.
+Record per run:
+
+- commit
+- dataset version
+- hyperparameters
+- validation metrics
+- training time
+
+Use MLflow, Weights & Biases, or a simple CSV. **Unlogged** → can't compare or reproduce.
 
 ## Common failures
 
@@ -127,22 +129,19 @@ Unlogged experiments cannot be compared or reproduced.
 | Validation loss rises while training loss falls | Overfitting: fewer epochs, more data, more dropout |
 | Predicts one class always | Class imbalance or learning rate too high |
 | Excellent validation, poor test | Leakage between splits |
-| Out of memory | Lower batch size or max length; use gradient accumulation; QLoRA |
+| Out of memory | Lower batch size or max length; gradient accumulation; QLoRA |
 | LLM forgets general ability | Too many epochs or too high a rate; mix in general examples |
 
 ## Compute
 
-Use the free GPUs on Google Colab or Kaggle. Save checkpoints to the Hub or
-Drive because sessions disconnect.
+Free GPUs: Google Colab or Kaggle. Save checkpoints to the Hub or Drive; sessions disconnect.
 
 ## Do
 
-1. Fine-tune the encoder (route A). Log three runs with different learning
-   rates.
-2. Report validation accuracy and macro F1 against the baselines.
+1. Fine-tune the encoder (route A). Log three runs with different learning rates.
+2. Report validation accuracy and macro F1 vs the baselines.
 3. Plot the confusion matrix; read 30 errors and categorise them.
-4. Fix the top error category (usually bad labels or a missing class) and
-   retrain.
+4. Fix the top error category (usually bad labels or a missing class); retrain.
 5. Optional: route B with LoRA on a small LLM.
 6. Evaluate **once** on the frozen test set.
 
@@ -150,7 +149,7 @@ Drive because sessions disconnect.
 
 - [ ] Fine-tuned model beats the classical and zero-shot baselines.
 - [ ] Runs are logged and reproducible.
-- [ ] You did an error analysis, not only a score.
+- [ ] Error analysis done, not only a score.
 
 ## Interview questions
 

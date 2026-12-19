@@ -8,8 +8,8 @@
 | `LANGSMITH_API_KEY` | Your key |
 | `LANGSMITH_PROJECT` | Project that receives traces |
 | `LANGSMITH_ENDPOINT` | Regional API URL (EU: `https://eu.api.smith.langchain.com`) |
-| `LANGSMITH_WORKSPACE_ID` | Needed only if your key spans several workspaces |
-| `LANGSMITH_TEST_SUITE` | Name of the pytest suite |
+| `LANGSMITH_WORKSPACE_ID` | Only if key spans several workspaces |
+| `LANGSMITH_TEST_SUITE` | Pytest suite name |
 | `LANGSMITH_TEST_TRACKING=false` | Run pytest without uploading |
 
 ## Code you will type most
@@ -82,8 +82,7 @@ with ls.tracing_context(enabled=False):
 
 1. How do you know a prompt change made your agent better and not worse?
 2. What is the difference between offline and online evaluation?
-3. Your RAG bot gave a wrong answer. How do you find out whether retrieval or
-   generation failed?
+3. Your RAG bot gave a wrong answer. How do you find out whether retrieval or generation failed?
 4. When would you not trust an LLM judge? How do you validate one?
 5. How do you turn a production failure into a regression test?
 6. Which metrics would you put on a dashboard for a support agent?

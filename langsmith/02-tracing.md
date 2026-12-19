@@ -1,13 +1,18 @@
 # LangSmith 02: Tracing
 
-Tracing answers "what did my app actually do for this request?"
+Tracing answers: "what did my app do for this request?"
 
 ## Three ways to trace
 
 ### 1. LangChain and LangGraph: no code change (Verified)
 
-Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY`. Every chain, graph node,
-model call, retriever call and tool call is traced automatically.
+Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` → auto-traced:
+
+- chains
+- graph nodes
+- model calls
+- retriever calls
+- tool calls
 
 ### 2. Wrap the provider SDK (Verified)
 
@@ -18,7 +23,7 @@ from langsmith.wrappers import wrap_openai
 client = wrap_openai(OpenAI())   # every call through this client is logged
 ```
 
-There are matching wrappers `wrap_anthropic` and `wrap_gemini`.
+Also: `wrap_anthropic`, `wrap_gemini`.
 
 ### 3. The `@traceable` decorator (Verified)
 
@@ -39,18 +44,15 @@ def assistant(question: str) -> str:
     ...
 ```
 
-Decorated functions called inside other decorated functions become child runs,
-so the trace tree mirrors your call tree.
+Decorated function inside another → **child run**; trace tree mirrors call tree.
 
 ## Run types
 
-`llm`, `chain`, `tool`, `retriever`, `embedding`, `prompt`, `parser`.
-Choosing the right type changes how the UI renders the run (for example
-retriever runs show documents, llm runs show tokens).
+`llm`, `chain`, `tool`, `retriever`, `embedding`, `prompt`, `parser`. Type sets **UI rendering** (retriever → documents, llm → tokens).
 
 ## Metadata, tags and names (Verified for LangChain)
 
-Pass them in the config at call time. Child runs inherit them.
+Pass in config at call time; **child runs inherit**.
 
 ```python
 graph.invoke(
@@ -63,8 +65,13 @@ graph.invoke(
 )
 ```
 
-Use metadata for anything you will later filter by: tenant, channel, model,
-prompt version, app version.
+Metadata = anything you'll **filter by**:
+
+- tenant
+- channel
+- model
+- prompt version
+- app version
 
 With `@traceable` (From memory):
 
@@ -85,40 +92,34 @@ with ls.tracing_context(enabled=False):
     chain.invoke({"question": "..."})      # never traced
 ```
 
-Use this to keep sensitive requests out of LangSmith.
+Use to keep **sensitive requests** out of LangSmith.
 
 ## Threads: grouping a conversation (From memory)
 
-Put the same identifier in metadata under `session_id`, `thread_id` or
-`conversation_id` on every trace of a conversation. LangSmith groups them in
-the Threads view.
+Same id in metadata (`session_id`, `thread_id` or `conversation_id`) on every trace of a conversation → grouped in **Threads** view.
 
 ## What to look at in a trace
 
-1. **Inputs and outputs** of each step: where did the wrong text first appear?
-2. **Retrieved documents**: was the answer in them at all?
-3. **Tool calls**: right tool, right arguments?
-4. **Latency per step**: which step is slow?
-5. **Tokens and cost per step**: which step is expensive?
+1. **Inputs/outputs per step** → where did wrong text first appear?
+2. **Retrieved documents** → was the answer there at all?
+3. **Tool calls** → right tool, right arguments?
+4. **Latency per step** → which is slow?
+5. **Tokens and cost per step** → which is expensive?
 
 ## Privacy
 
-Traces contain user messages. Before sending production traffic:
+Traces contain user messages. Before production traffic:
 
-- Mask personal data. LangSmith supports hiding inputs and outputs and custom
-  masking functions (From memory: `LANGSMITH_HIDE_INPUTS`,
-  `LANGSMITH_HIDE_OUTPUTS`, and an anonymizer on the `Client`). Confirm in the
-  docs under "mask inputs and outputs".
-- Check where data is stored (US or EU region) against your customers' needs.
+- **Mask personal data**: hide inputs/outputs or custom masking functions (From memory: `LANGSMITH_HIDE_INPUTS`, `LANGSMITH_HIDE_OUTPUTS`, anonymizer on the `Client`). Confirm in docs: "mask inputs and outputs".
+- **Data region** (US or EU) → check against customers' needs.
 
 ## Sampling
 
-At high volume, trace a fraction of requests.
-From memory: `LANGSMITH_TRACING_SAMPLING_RATE=0.1` traces 10%. Confirm.
+High volume → trace a fraction. From memory: `LANGSMITH_TRACING_SAMPLING_RATE=0.1` → 10%. Confirm.
 
 ## Exercise
 
-1. Turn on tracing for your LangGraph agent in a dev project.
-2. Add `tenant_id`, `channel` and `app_version` metadata.
+1. Tracing on for your LangGraph agent, dev project.
+2. Add `tenant_id`, `channel`, `app_version` metadata.
 3. Send 20 test conversations.
-4. Find the slowest step and the most expensive step. Write both down.
+4. Write down slowest and most expensive step.

@@ -1,0 +1,27 @@
+{
+  // Red titles and keywords in the Markdown preview (Ctrl+Shift+V)
+  "markdown.styles": [".vscode/markdown-red.css"],
+
+  // Red titles and keywords in the editor (the raw .md text)
+  "editor.tokenColorCustomizations": {
+    "textMateRules": [
+      {
+        "scope": [
+          "markup.heading",
+          "markup.heading.markdown",
+          "entity.name.section.markdown",
+          "punctuation.definition.heading.markdown"
+        ],
+        "settings": { "foreground": "#FF0000", "fontStyle": "bold" }
+      },
+      {
+        "scope": [
+          "markup.bold",
+          "markup.bold.markdown",
+          "punctuation.definition.bold.markdown"
+        ],
+        "settings": { "foreground": "#FF0000", "fontStyle": "bold" }
+      }
+    ]
+  }
+}
