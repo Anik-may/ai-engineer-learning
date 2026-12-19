@@ -19,6 +19,7 @@ Study material for the 26-week AI engineer roadmap. Written 20 November 2026.
 - `langfuse/` Langfuse, the open-source alternative (7 files).
 - `mcp/` Model Context Protocol: protocol, servers, clients, auth, security (11 files).
 - `lessons/` Weekly lessons for weeks 8 to 26 (19 files).
+- `prompt-engineering/` Prompt and context engineering, following the roadmap.sh roadmap (11 files + index).
 
 ## How accurate is this
 
