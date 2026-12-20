@@ -26,7 +26,7 @@ Roadmap nodes:
    - Stay under 120 words.
 8. **Allow "I don't know".** If the answer isn't in the documents, the LLM may invent one to be helpful. "If the information is not in the documents, say 'I don't know'" gives it a safe way out → less hallucination.
 9. **Write the prompt in the style you want back.** If your prompt is full of bullets and headings, the LLM tends to answer in bullets and headings too. Write the prompt in plain paragraphs when you want plain paragraphs back.
-10. **Improve from test failures, not guesses.** If you change the prompt because one answer "felt" bad, you may break other cases without noticing. Keep a set of test inputs, change one thing at a time, and re-run the same tests after each change (file 10).
+10. **Improve from test failures, not guesses.** If you change the prompt because one answer "felt" bad, you may break other cases without noticing. Keep a set of test inputs, change one thing at a time, and re-run the same tests after each change.
 
 ### Before and after
 

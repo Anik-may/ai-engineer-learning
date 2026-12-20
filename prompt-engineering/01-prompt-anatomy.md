@@ -111,5 +111,5 @@ Template hygiene (rules that keep templates safe and easy to maintain):
 - **Wrap user input:** put it in tags. User text can contain things that look like instructions ("ignore the rules above") or quotes that blur where the data ends. Wrapping it in `<ticket>...</ticket>` keeps it clearly marked as data.
 - **No logic in templates:** decide things like "add the VIP section or not" with `if`/`else` in your code, then pass the finished text in. A template full of conditions is hard to read and test. Jinja is fine, but keep it simple.
 - **Use meaningful variable names:** `{ticket}` tells you what goes there; `{input}` doesn't. Clear names also prevent filling the wrong slot.
-- **Store templates outside the code:** once 2 or more people edit templates, keep them in files or a prompt registry so you can version, review and roll them back like code (file 10).
+- **Store templates outside the code:** once 2 or more people edit templates, keep them in files or a prompt registry so you can version, review and roll them back like code.
 

@@ -44,7 +44,7 @@ Tips:
 - **Enums beat free text** for anything code branches on.
 - **`reasoning` field *before* the answer field** for CoT inside JSON. Fields generate in order → reasons first, answers second.
 - **Escape value** like `"other"` or `"unknown"`. Without one → forced into a wrong category.
-- **Always validate** your side, even in native mode. Valid structure ≠ correct content (file 11, Output Validation).
+- **Always validate** your side, even in native mode. Valid structure ≠ correct content.
 
 ## Output limits
 

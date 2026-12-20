@@ -7,11 +7,10 @@ Roadmap node: **Multimodal Inputs**.
 Many models accept, alongside text:
 
 - **images**
-- **PDFs**
 - **audio**
 - **video**
 
-Media becomes tokens and costs context like text. A large image or long PDF can use thousands.
+Media becomes tokens and costs context like text. A large image can use thousands.
 
 ## Prompting with images
 
@@ -33,7 +32,7 @@ model = init_chat_model("anthropic:claude-sonnet-5-5")
 reply = model.invoke([message])
 ```
 
-These are LangChain's standard content blocks: the same message works with any provider that supports images. Use `"url": "https://..."` instead of `"base64"` for a hosted image, and `"type": "file"` with `"mime_type": "application/pdf"` for a PDF.
+These are LangChain's standard content blocks: the same message works with any provider that supports images. Use `"url": "https://..."` instead of `"base64"` for a hosted image.
 
 Rules:
 
@@ -43,12 +42,6 @@ Rules:
 - **Describe before judging.** "First transcribe all the text you see, then answer." → less misreading.
 - **Enough resolution** for small text, but no 8K images. Resize to task needs → saves tokens.
 - **Crop** to the relevant area. Beats asking the model to "focus".
-
-## Documents (PDF)
-
-- **Native PDF input** → model sees text and layout (tables, charts).
-- **Long PDFs** → ask for **page numbers or quotes** to check against.
-- **Pure-text documents** → extract text yourself: cheaper, more control.
 
 ## Audio and video
 

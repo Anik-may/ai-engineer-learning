@@ -67,186 +67,88 @@ To the model, a tool description is a prompt, usually the most important one.
 Also:
 
 - **Useful errors.** "order_id must look like A123; got '123'" → model fixes its own call.
-- **Compact results.** The 5 fields needed, not a 10,000-token raw API dump (context budgeting, file 09).
+- **Compact results.** The 5 fields needed, not a 10,000-token raw API dump.
 - **Fewer, better tools.** Accuracy drops as the list grows.
 - **Test tools** on real tasks; read transcripts for which tool gets picked and why.
 
-## MCP (Model Context Protocol)
+## Chaining vs routing
 
-MCP is an open standard for how an AI application connects to external tools and data.
-
-**The problem it solves.** Without a standard, every app needs its own integration code for every service: 5 apps and 10 services means 50 integrations. With MCP, each service is wrapped once as an **MCP server**, and any **MCP client** (Claude apps, IDEs, agent frameworks) can connect to it.
-
-A server can offer three kinds of things. They differ in **who decides** to use them:
-
-| Primitive | What it is | Who triggers it | Example |
-| --- | --- | --- | --- |
-| **Tools** | Functions with a name, description and JSON schema | The model, during the tool loop | `search_issues(query)` |
-| **Resources** | Read-only data identified by a URI | The app, which loads it into context | a file, a database schema |
-| **Prompts** | Reusable prompt templates with arguments | The user, usually by picking one | a `/review-pr` command |
-
-**How it fits with tool calling.** MCP does not change the loop from the first section; it only changes where the tools come from:
+Both replace one big prompt with several smaller calls, but they have different shapes:
 
 ```
-1. Client connects to the server and asks: "which tools do you have?"
-2. Client passes those definitions to the model as ordinary tools
-3. Model emits a tool call
-4. Client forwards the call to the server, which runs it and returns the result
-5. Client sends the result back to the model
+Chaining: a line. Every request runs ALL steps.
+    request -> step 1 -> step 2 -> step 3 -> answer
+
+Routing: a fork. Every request runs ONE branch.
+                             +-> billing prompt   -> answer
+    request -> classifier ---+-> technical prompt -> answer
+                             +-> sales prompt     -> answer
 ```
 
-The model cannot tell an MCP tool from a local one. It sees only the name, description and schema, so the rules from "Writing tool descriptions" apply unchanged.
-
-One extra risk: a third-party server's descriptions and results are text you did not write, entering your context. Connect only servers you trust (prompt injection: [mcp/08-security.md](../mcp/08-security.md)).
-
-Full details: [mcp/](../mcp/) folder in this repo.
-
-## Effort levels
-
-A reasoning model works through a problem in hidden "thinking" tokens before it writes the answer. The **effort** setting controls how much of that thinking it does.
-
-- **More thinking** helps on multi-step problems: the model can plan, try an approach, notice a mistake and correct it before answering.
-- **It is not free.** Thinking tokens are billed as output tokens, and the user waits while they are generated.
-- **On easy tasks it buys nothing.** A sentiment label does not get more correct with 5,000 tokens of reasoning.
-
-The setting is an API parameter, not part of the prompt. It comes in two forms: a named level (low / medium / high, some providers add more) or a maximum thinking-token budget. Parameter names differ by provider.
-
-| Effort | Use for | Trade-off |
+| | Chaining | Routing |
 | --- | --- | --- |
-| Low | Classification, extraction, simple Q&A, routing | Fast and cheap; may miss multi-step reasoning |
-| Medium | Most coding and analysis | Balanced default |
-| High | Hard maths, complex debugging, long-horizon planning | Slowest and most expensive; best on hard problems |
+| Use when | The **task** is too big for one prompt | **Requests** come in different kinds |
+| First call outputs | Real content (facts, a draft) | Only a label (`"billing"`) |
+| Next call reads | What the previous step **wrote** | The **original** message |
 
-In agents, effort also affects behaviour between steps: higher effort tends to mean more tool calls and more checking of its own work, so a whole run costs more, not just one reply.
-
-How to choose:
-
-1. Start at the lowest level that could plausibly work.
-2. Run your evals. Raise the level only if quality measurably improves.
-3. Set it per step, not per app: a router can run on low while the step that plans a refactor runs on high.
-
-Use the setting, not prompt text. "Think really hard" is a vague hint the model may or may not act on; the parameter is the actual control, and it is the one you can measure and budget.
-
-## Spec-driven prompts
-
-A loose request like "write a function that parses invoices" leaves dozens of decisions open: which date format, what to do with a missing field, whether amounts keep the currency symbol. The model fills each gap with a guess, and you find the wrong guesses later.
-
-A **spec-driven prompt** closes those gaps up front. You hand the model a formal specification, and the same spec gives you a way to check the result with code instead of by reading it.
-
-| Spec form | What it pins down |
-| --- | --- |
-| Schema (JSON Schema, Pydantic) | The exact shape and types of the output |
-| Interface / function signature | Inputs, outputs and names the code must expose |
-| Test file | Concrete input → expected output pairs |
-| Acceptance criteria | Rules a correct result must satisfy, as a checklist |
-
-The more of the spec a machine can check, the better: a failing test is a clearer signal than "this doesn't look right".
-
-Example: the bullet points settle the decisions the model would otherwise guess, and the tests define "done".
-
-```markdown
-## Spec: `parse_invoice(text) -> Invoice`
-- Input: raw OCR text of one invoice
-- Output: JSON matching <schema>...</schema>
-- Dates: ISO 8601. Amounts: decimal strings, no currency symbols.
-- Missing fields: null, never guessed.
-## Acceptance tests
-<tests>
-...
-</tests>
-```
-
-This works especially well with coding agents, because an agent can run the tests itself and keep going until they pass:
-
-1. Write the spec and tests first (or have the model draft them, then review them yourself).
-2. Ask the agent to implement until all tests pass.
-3. Tell it **not to edit the tests** and to write a general solution. Otherwise a model can "pass" by weakening a test or hard-coding the expected values.
-4. Run the tests yourself at the end.
+Quick test: does the second call work on what the first call wrote? Yes → chaining. No → routing.
 
 ## Prompt chaining
 
-Prompt chaining splits a big task into a fixed sequence of smaller prompts. Each step is its own model call, and its output becomes part of the next step's input.
-
-```
-[Extract key facts] -> [Check facts against source] -> [Draft report] -> [Polish tone]
-```
-
-In this example, step 1 sees the source document and returns a list of facts. Step 2 sees the facts plus the source and removes anything unsupported. Step 3 sees only the verified facts and writes the report. Step 4 sees only the draft and fixes the tone.
-
-Why chain instead of writing one large prompt:
-
-- **Higher accuracy.** One prompt asked to extract, verify, write and polish at once tends to do each job half-well. A step with a single job gets the model's full attention.
-- **Debuggable.** When the report is wrong, you can look at each intermediate output and see which step failed, then fix only that prompt.
-- **A different model per step.** A small cheap model for extraction, a strong one for the reasoning step.
-- **Code checks between steps.** Validate the JSON, check that every fact has a source quote, and stop or retry before a bad output flows downstream.
+Split a task into steps; each step's output is the next step's input.
 
 ```python
-facts = extract_chain.invoke({"document": doc})          # step 1
-if not facts.items:                                      # code check between steps
-    raise ValueError("no facts extracted")
-verified = verify_chain.invoke({"document": doc, "facts": facts})   # step 2
-report = draft_chain.invoke({"facts": verified})         # step 3: no raw document needed
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain.chat_models import init_chat_model
+
+model = init_chat_model("anthropic:claude-sonnet-5-5")
+
+def step(template):
+    return ChatPromptTemplate.from_template(template) | model | StrOutputParser()
+
+extract = step("List the key facts in this document, one per line.\n<document>{document}</document>")
+draft   = step("Write a one-page report using only these facts.\n<facts>{facts}</facts>")
+polish  = step("Rewrite this report in a clear, formal tone. Do not add facts.\n<report>{report}</report>")
+
+facts = extract.invoke({"document": doc})
+if not facts.strip():                       # plain-code check between steps
+    raise ValueError("no facts found")
+report = draft.invoke({"facts": facts})     # gets only the facts, not the document
+final = polish.invoke({"report": report})
 ```
 
-Practical rules:
-
-- **Wrap passed data in XML tags** (`<facts>...</facts>`) so the next prompt can tell data from instructions.
-- **Pass only what the next step needs.** The drafting step gets the verified facts, not the whole source again. This saves tokens and stops the model drifting back to unverified material.
-- **Have steps return structured output** when code or another prompt consumes it.
-
-The costs: more calls means more latency and more total tokens, and an error in an early step carries through every later one. If one prompt already does the job reliably, do not chain it.
-
-**Chain vs agent.** In a chain, *you* fix the steps in code. In an agent, the *model* chooses the next step. Prefer a chain when the steps are known in advance: it is cheaper, faster and more predictable.
+- **Gains:** each prompt does one job well; you can print intermediate outputs to find the broken step; code can check between steps; each step can use a different model.
+- **Risks:** mistakes travel forward (step 1 misses a fact → it is gone for good); more calls mean more latency and cost, so don't chain what one prompt already does well.
 
 ## Classification and routing
 
-A single prompt that tries to handle billing questions, technical bugs and sales enquiries grows long and handles each of them only moderately well. **Routing** fixes this: a cheap first call classifies the request, and your code then sends it to a prompt, model or tool specialised for that category.
-
-```
-request -> [router: which category?] -> billing chain
-                                     -> technical agent
-                                     -> sales chain
-                                     -> general chain (fallback)
-```
+A cheap model labels the request; your code sends it to the one prompt built for that label.
 
 ```python
 from typing import Literal
 from pydantic import BaseModel
-from langchain_core.prompts import ChatPromptTemplate
-from langchain.chat_models import init_chat_model
 
 class Route(BaseModel):
     category: Literal["billing", "technical", "sales", "other"]
 
-router_prompt = ChatPromptTemplate.from_template(
-    "Classify the user request into exactly one category.\n"
-    "<request>{msg}</request>"
-)
-small_model = init_chat_model("anthropic:claude-haiku-5-5", temperature=0)
-router = router_prompt | small_model.with_structured_output(Route)
+router = ChatPromptTemplate.from_template(
+    "Classify the user request into exactly one category.\n<request>{msg}</request>"
+) | init_chat_model("anthropic:claude-haiku-5-5", temperature=0).with_structured_output(Route)
 
-route = router.invoke({"msg": msg}).category
-handler = {"billing": billing_chain, "technical": tech_agent,
-           "sales": sales_chain}.get(route, general_chain)
-answer = handler.invoke({"msg": msg})
+msg = "I was charged twice for my subscription this month."
+route = router.invoke({"msg": msg}).category            # -> "billing"
+
+branches = {"billing": billing_chain, "technical": tech_agent, "sales": sales_chain}
+answer = branches.get(route, general_chain).invoke({"msg": msg})   # original msg, not the label
 ```
 
-What the code does:
+Each branch (`billing_chain`, etc.) is its own prompt + model, built like `extract` above. **The model only picks the label; your code decides what happens next.**
 
-- **`Route`** defines the only valid answers. `with_structured_output(Route)` forces the model to return one of the 4 labels, so there is no free text to parse or clean up.
-- **The router uses a small model.** Picking a label is an easy task, and this call runs on every request, so it should be fast and cheap.
-- **The dictionary lookup is plain code.** The model only chooses a label; your code decides what that label triggers.
-- **`.get(route, general_chain)`** is the fallback: `"other"`, or any label without a handler, goes to a general chain instead of crashing.
+- **Gains:** shorter, focused prompts; cheap models for easy categories; editing one branch can't break the others.
+- **Risks:**
+  - *Wrong label* → good prompt, wrong question. Describe each category with an example in the router prompt (`billing: charges, refunds. Example: "I was charged twice."`).
+  - *No category fits* → always keep an `"other"` fallback.
+  - *Silent errors* → log every label and periodically review a sample.
 
-Benefits:
-
-- **Short, focused prompts.** The billing prompt holds only billing rules and examples, so it is easier to write and to follow.
-- **Cost matches difficulty.** Simple requests go to cheap models; only the hard categories pay for a strong model or an agent.
-- **Each route is evaluated separately.** You can improve the billing prompt without risking a regression in the technical one.
-
-Things to get right:
-
-- **A wrong route ruins the whole answer**, however good the handler is. Give each category a one-line definition and an example or two in the router prompt, especially where categories overlap.
-- **Always include a fallback route** for requests that fit no category.
-- **Log every router decision** and review the mistakes. The router is a classifier, so test it like one: a labelled set of requests and an accuracy score.
-- **A router need not be an LLM.** Keyword rules or embedding similarity are cheaper and faster when categories are easy to tell apart.
+**Combine them:** routing picks a branch, and a branch can itself be a chain (e.g. technical: find fault → write fix → simplify wording).

@@ -1,67 +1,43 @@
-# Prompt and Context Engineering
+# Prompt Engineering: Lesson Summary
 
-Notes on the [roadmap.sh Prompt & Context Engineering roadmap](https://roadmap.sh/prompt-engineering). Written 19 December 2026.
+## 1. What a prompt is
 
-**Left out on purpose:**
+- A prompt is **everything the model sees**: system prompt, history, tools, documents, user message. Missing info → the model guesses.
+- **7 parts:** role, task, context, constraints, examples, output format, input. Use only the parts you need.
+- **Order:** stable parts first (role, rules, examples), changing parts last (documents, task, input).
+- **XML tags** separate instructions from data, so pasted text isn't read as an instruction.
+- **Templates** = prompts with `{variables}`, filled at runtime. Wrap user input in tags, keep logic in code.
 
-- *Introduction*
-- *LLM Basics*, including Model Types:
-  - reasoning models
-  - open vs closed
-  - size and cost
-  - model differences
-- *Common Terminology*:
-  - LLM
-  - tokens
-  - context window
-  - RAG
-  - embeddings
-  - agent
-  - hallucination
-  - fine-tuning vs prompt engineering
+## 2. Writing good prompts
 
-**Code examples use [LangChain](https://docs.langchain.com/) (Python).** Models are created with `init_chat_model("provider:model")`, so you can switch provider by changing one string. To run them:
+- Be specific, give the reason for each rule, say what TO do, and name the reader.
+- One job per prompt. Steps as a numbered list. Say what a good answer must include.
+- Allow "I don't know" → less hallucination.
+- **Zero-shot** (no examples) first. Add **few-shot** examples (1–5) when format or edge cases are wrong.
+- **System prompt** = rules for the whole conversation. **User message** = the task for this turn.
 
-```bash
-pip install langchain langchain-anthropic   # or langchain-openai, langchain-google-genai, ...
-```
+## 3. Reasoning
 
-## Files in roadmap order
+- **Chain of Thought:** "think step by step" before answering → better on multi-step problems. Costs more tokens.
+- **Tree of Thoughts:** try several paths, score them, continue the best.
+- **Self-consistency:** ask the same question several times, keep the most common answer.
+- **Self-critique:** generate → critique (in a separate call) → revise.
+- Reasoning models already think: don't dictate their steps.
 
-| # | File | Roadmap section | Topics |
-| --- | --- | --- | --- |
-| 01 | [Prompt Anatomy](01-prompt-anatomy.md) | Prompt Eng. Basics | What is a prompt, structure, delimiters and XML tags, templates |
-| 02 | [Writing Prompts](02-writing-prompts.md) | Prompt Eng. Basics | How to write prompts, zero-shot, few-shot, system and role prompting |
-| 03 | [Reasoning and Reliability](03-reasoning-and-reliability.md) | Reasoning Techniques | CoT, ToT, self-consistency, self-evaluation |
-| 04 | [Controlling Outputs](04-controlling-outputs.md) | Controlling Outputs | Structured outputs, output limits, temperature, top-p/k, stop sequences, penalties |
-| 05 | [Tools and Agents](05-tools-and-agents.md) | Tools & Agents | Tool calling, MCP, tool descriptions, effort levels, spec-driven prompts, chaining, routing |
-| 06 | [Multimodal Inputs](06-multimodal-inputs.md) | Multimodal Inputs | Images, PDFs, audio and video prompting |
-| 07 | [Anatomy of Context](07-context-anatomy.md) | Context Eng. Basics | Context sources, failure modes, context layer |
-| 08 | [Retrieval and Memory](08-retrieval-and-memory.md) | Managing Context | Grounding, agentic search, JIT retrieval, memory, CLAUDE.md / AGENTS.md |
-| 09 | [Lean Context, Multi-Agent, Cost](09-lean-context-multi-agent-cost.md) | Managing Context | Context rot, compaction, isolation, briefing subagents, caching, budgeting |
-| 10 | [Evaluation and Management](10-evaluation-and-management.md) | Evaluation & Iteration | Eval sets, LLM-as-judge, regression, context eval, versioning |
-| 11 | [Security and Safety](11-security-and-safety.md) | Security & Safety | Prompt injection, indirect injection, jailbreaks, defenses |
+## 4. Controlling outputs
 
-## The short version
+- **Structured output:** define a Pydantic schema → get a validated object, not free text. Use enums, put a `reasoning` field first, always add an `"other"` option.
+- **Length:** ask for it in the prompt ("3 bullets") or show examples. `max_tokens` only cuts the reply off; check the stop reason.
 
-1. **Be explicit.** Task, audience, format, what success looks like.
-2. **Separate instructions from data** with XML tags.
-3. **Use examples** to control format and edge cases.
-4. **Let the model reason** on hard tasks (CoT or effort setting).
-5. **Constrain the output** with schemas; validate in code.
-6. **Curate the context.** Right tokens, not most tokens.
-7. **Split big tasks** into chains, routes and subagents with clean contexts.
-8. **Measure everything** against an eval set; re-run on every change.
-9. **Version your prompts** like code.
-10. **Assume injection.** Limit what the model can do, not only what it's told.
+## 5. Tools and workflows
 
-## How accurate is this
+- **Tool calling:** the model asks for a tool, your code runs it, the result goes back to the model.
+- **Tool descriptions** are prompts: clear names, when to use it, useful errors, compact results.
+- **Chaining:** one task split into steps, each step reads the previous output.
+- **Routing:** a cheap model labels the request, code sends it to the matching prompt.
 
-Techniques are stable and provider-neutral. These **differ by provider and change often**:
+## 6. Multimodal inputs
 
-- API parameter names
-- structured output modes
-- effort levels
-- caching rules
-
-Check provider docs before relying on a specific parameter.
+- Image first, then the question. Say what the image is, point to regions, crop to what matters.
+- Audio → transcribe first. Video → sample frames, refer to timestamps.
+- Weak spots: counting, exact positions, tiny text. Tell the model to mark unclear parts instead of guessing.
