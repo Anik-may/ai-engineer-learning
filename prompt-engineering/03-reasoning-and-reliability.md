@@ -197,12 +197,14 @@ Example with the pens question, asked 5 times:
 
 ```python
 from collections import Counter
+from langchain.chat_models import init_chat_model
 
-# 1-3. Ask 5 times and keep only the final answer from each reply.
-answers = []
-for _ in range(5):
-    reply = llm(prompt, temperature=0.7)
-    answers.append(extract_answer(reply))
+# temperature > 0 so the 5 runs can take different reasoning paths
+model = init_chat_model("anthropic:claude-sonnet-5-5", temperature=0.7)
+
+# 1-3. Ask 5 times (in parallel) and keep only the final answer from each reply.
+replies = model.batch([prompt] * 5)
+answers = [extract_answer(r.content) for r in replies]
 # answers is now e.g. ["$12", "$12", "$36", "$12", "$12"]
 
 # 4. Find the most common answer and how many times it appeared.
@@ -212,7 +214,7 @@ final, votes = Counter(answers).most_common(1)[0]   # "$12", 4
 agreement = votes / len(answers)
 ```
 
-`llm` and `extract_answer` stand for your own functions: one calls the model, the other pulls the final answer out of a reply (for example, the text inside `<answer>` tags).
+`model.batch()` sends the 5 calls at the same time. `extract_answer` stands for your own function that pulls the final answer out of a reply (for example, the text inside `<answer>` tags).
 
 ## Self-evaluation (self-critique)
 

@@ -20,6 +20,12 @@ Notes on the [roadmap.sh Prompt & Context Engineering roadmap](https://roadmap.s
   - hallucination
   - fine-tuning vs prompt engineering
 
+**Code examples use [LangChain](https://docs.langchain.com/) (Python).** Models are created with `init_chat_model("provider:model")`, so you can switch provider by changing one string. To run them:
+
+```bash
+pip install langchain langchain-anthropic   # or langchain-openai, langchain-google-genai, ...
+```
+
 ## Files in roadmap order
 
 | # | File | Roadmap section | Topics |

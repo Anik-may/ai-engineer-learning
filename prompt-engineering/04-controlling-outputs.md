@@ -16,21 +16,28 @@ Roadmap nodes:
 
 A **structured output** is a reply in a fixed format that code can read, usually JSON, instead of free-flowing sentences.
 
-### Pydantic pattern (Python)
+### Pydantic pattern (LangChain)
 
 ```python
-from pydantic import BaseModel, Field
 from typing import Literal
+from pydantic import BaseModel, Field
+from langchain.chat_models import init_chat_model
 
 class Ticket(BaseModel):
+    """Triage result for one support ticket."""
     category: Literal["billing", "bug", "account", "other"]
     urgency: Literal["low", "medium", "high"]
-    summary: str = Field(max_length=200)
+    summary: str = Field(max_length=200, description="One-sentence summary")
     needs_human: bool
 
-schema = Ticket.model_json_schema()      # send this to the API
-ticket = Ticket.model_validate_json(raw)  # validate what comes back
+model = init_chat_model("anthropic:claude-sonnet-5-5")
+triage = model.with_structured_output(Ticket)   # sends the schema for you
+
+ticket = triage.invoke(f"<ticket>{ticket_text}</ticket>")
+ticket.category     # "billing": a validated Ticket object, not raw text
 ```
+
+`with_structured_output` turns the Pydantic class into a JSON schema, sends it using the provider's native structured-output or tool-calling mode, and parses the reply back into a `Ticket`. The class docstring and `Field(description=...)` are sent too, so write them like prompts. Pass `include_raw=True` to also get the raw message and any parsing error instead of an exception.
 
 Tips:
 
@@ -49,6 +56,25 @@ There are four ways to control how long that reply is. They do different jobs.
 - **Examples.** Show one or two sample replies of the length you want. The model copies their length. This is the most reliable way.
 - **`max_tokens`.** An API setting for the largest number of tokens the model may write. When the reply reaches that number, it is cut off, even in the middle of a sentence. Use it as a safety limit on cost and waiting time, not as a way to get short answers.
 - **Stop sequences.** An API setting where you give a piece of text, such as `</answer>`. The model stops writing as soon as it produces that text. Use it to end the reply at an exact point.
+
+In LangChain, `max_tokens` is set on the model and stop sequences go in `stop`:
+
+```python
+from langchain.chat_models import init_chat_model
+
+model = init_chat_model("anthropic:claude-sonnet-5-5", max_tokens=500)
+
+reply = model.invoke(
+    "Answer in 3 bullets, then write </answer>.\n<question>...</question>",
+    stop=["</answer>"],
+)
+
+# Why the model stopped. The key name depends on the provider.
+reason = (reply.response_metadata.get("stop_reason")       # Anthropic
+          or reply.response_metadata.get("finish_reason"))  # OpenAI and others
+if reason in ("max_tokens", "length"):
+    ...  # cut off: retry with a higher limit or warn the user
+```
 
 Three things to watch for:
 

@@ -74,9 +74,12 @@ Summarise the contract for a non-lawyer. Flag any auto-renewal clause.
 Template = prompt with variables filled at runtime. Turns prompts into software: versioned, tested, reused.
 
 ```python
-SUPPORT_TEMPLATE = """\
-You are a support agent for {product}.
+from langchain.chat_models import init_chat_model
+from langchain_core.prompts import ChatPromptTemplate
 
+support_prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a support agent for {product}."),
+    ("human", """\
 <policy>
 {policy}
 </policy>
@@ -86,16 +89,22 @@ You are a support agent for {product}.
 </ticket>
 
 Write a reply under {max_words} words. If the policy does not cover the
-issue, say you will escalate. Do not invent policy.
-"""
+issue, say you will escalate. Do not invent policy."""),
+])
 
-prompt = SUPPORT_TEMPLATE.format(
-    product="InvoiceFlow",
-    policy=load_policy(),
-    ticket=ticket_text,
-    max_words=120,
-)
+model = init_chat_model("anthropic:claude-sonnet-5-5")
+chain = support_prompt | model          # fill the template, then call the model
+
+reply = chain.invoke({
+    "product": "InvoiceFlow",
+    "policy": load_policy(),
+    "ticket": ticket_text,
+    "max_words": 120,
+})
+print(reply.content)
 ```
+
+`ChatPromptTemplate` checks that every `{variable}` is filled, and `support_prompt.input_variables` lists them. `load_policy()` and `ticket_text` stand for your own code.
 
 Template hygiene (rules that keep templates safe and easy to maintain):
 

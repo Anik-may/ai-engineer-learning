@@ -16,19 +16,24 @@ Media becomes tokens and costs context like text. A large image or long PDF can 
 ## Prompting with images
 
 ```python
-messages = [{
-    "role": "user",
-    "content": [
-        {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": img_b64}},
-        {"type": "text", "text": (
-            "This is a screenshot of our checkout page.\n"
-            "1. List every form field and its label.\n"
-            "2. Flag any accessibility problems (contrast, missing labels).\n"
-            "Return a markdown table."
-        )}
-    ]
-}]
+from langchain_core.messages import HumanMessage
+from langchain.chat_models import init_chat_model
+
+message = HumanMessage(content=[
+    {"type": "image", "base64": img_b64, "mime_type": "image/png"},
+    {"type": "text", "text": (
+        "This is a screenshot of our checkout page.\n"
+        "1. List every form field and its label.\n"
+        "2. Flag any accessibility problems (contrast, missing labels).\n"
+        "Return a markdown table."
+    )},
+])
+
+model = init_chat_model("anthropic:claude-sonnet-5-5")
+reply = model.invoke([message])
 ```
+
+These are LangChain's standard content blocks: the same message works with any provider that supports images. Use `"url": "https://..."` instead of `"base64"` for a hosted image, and `"type": "file"` with `"mime_type": "application/pdf"` for a PDF.
 
 Rules:
 

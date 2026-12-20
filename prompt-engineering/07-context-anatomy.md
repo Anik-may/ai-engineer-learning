@@ -88,19 +88,30 @@ Build it (retrieval pipeline, memory store, assembly code) or use a platform. Ei
 ## Assembly example
 
 ```python
+from langchain_core.messages import SystemMessage, HumanMessage, trim_messages
+
 def build_context(user_msg, user):
-    docs = retrieve(user_msg, k=5, filters={"tenant": user.tenant})
-    docs = [d for d in docs if d.score > 0.7]                 # drop weak hits
-    history = compact(get_history(user.session), max_tokens=2000)
+    # Retrieval: top 5 chunks for this tenant, with relevance scores (0 to 1)
+    hits = vector_store.similarity_search_with_relevance_scores(
+        user_msg, k=5, filter={"tenant": user.tenant})
+    docs = [doc for doc, score in hits if score > 0.7]       # drop weak hits
+
+    # History: keep only the most recent 2,000 tokens of the conversation
+    history = trim_messages(get_history(user.session), max_tokens=2000,
+                            strategy="last", token_counter=model)
     memory = get_memory(user.id, relevant_to=user_msg, limit=5)
 
     return [
-        system(SYSTEM_PROMPT),
-        user_turn(f"""
+        SystemMessage(SYSTEM_PROMPT),
+        *history,
+        HumanMessage(f"""
 <memory>{fmt(memory)}</memory>
 <documents>{fmt_docs(docs)}</documents>
-<history>{history}</history>
 <question>{user_msg}</question>
-Answer from the documents. Cite doc ids. Say if the answer is not there.""")
+Answer from the documents. Cite doc ids. Say if the answer is not there."""),
     ]
+
+reply = model.invoke(build_context(user_msg, user))
 ```
+
+`vector_store` is any LangChain vector store (Chroma, PGVector, Pinecone and so on). `get_history`, `get_memory`, `fmt` and `fmt_docs` stand for your own code. History goes in as real chat messages instead of text inside the prompt, so the model sees who said what.
