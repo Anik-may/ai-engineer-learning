@@ -10,7 +10,7 @@ Roadmap nodes: **Context Failure Modes**, **Context Security**, **Context Evalua
 | **Distraction** | Too much context; the model loses focus | 100k-token history, agent repeats old actions | Compaction, trimming, subagents |
 | **Confusion** | Irrelevant material misleads the model | 40 tools loaded, wrong one called | Load fewer tools; retrieve only relevant docs |
 | **Clash** | Parts of the context contradict each other | Old and new policy both retrieved | Deduplicate; date-stamp sources; state which one wins |
-| **Missing** | The needed fact isn't there; the model guesses | No order id, model invents one | Feedback loop: ask instead of guessing (file 03) |
+| **Missing** | The needed fact isn't there; the model guesses | No order id, model invents one | Feedback loop: ask instead of guessing |
 
 Rule: **more context ≠ better context.** Each failure above comes from too much, wrong or conflicting information, not from wording.
 

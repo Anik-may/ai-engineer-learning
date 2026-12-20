@@ -15,20 +15,32 @@ In a chatbot, your prompt is most of the window. In an agent after 20 tool calls
 
 ## What fills the context window
 
-The model is **stateless**. Every call starts from zero, and it knows only its training plus what is in this window:
+The model is **stateless**. Every call starts from zero, and it knows only its training plus what is in this window.
+
+A context window can have up to **7 components**, plus space kept free for the reply:
 
 ```text
-┌──────────────────────────────────────────┐
-│ System prompt (rules, identity)          │  stable
-│ Tool definitions                         │  stable
-│ Memory / project notes                   │  semi-stable
-│ Retrieved documents                      │  per request
-│ Conversation history                     │  grows every turn
-│ Tool calls + tool results                │  grows fast in agents
-│ Current user message                     │  per request
-│ ── space reserved for the reply ──       │
-└──────────────────────────────────────────┘
+┌──────────────────────────────────────────────┐
+│ 1. System prompt (rules, identity)           │  stable
+│ 2. Tool definitions                          │  stable
+│ 3. Memory / project notes                    │  semi-stable
+│ 4. Retrieved documents                       │  per request
+│ 5. Conversation history                      │  grows every turn
+│ 6. Tool calls + tool results                 │  grows fast in agents
+│ 7. Current user message                      │  per request
+│ ── space reserved for the reply ──           │
+└──────────────────────────────────────────────┘
 ```
+
+1. **System prompt:** rules, role and identity ("You are a support agent…").
+2. **Tool definitions:** descriptions of the tools the model can call.
+3. **Memory / project notes:** saved facts about the user or project (e.g. `CLAUDE.md`).
+4. **Retrieved documents:** chunks fetched for this question (RAG).
+5. **Conversation history:** earlier user and assistant messages.
+6. **Tool calls + tool results:** what the model called and what came back.
+7. **Current user message:** the new question.
+
+Not every app uses all 7. A simple chatbot may have only 1, 5 and 7; an agent usually has all of them. The numbering is also the recommended order: stable parts first (good for caching), the question last.
 
 All blocks share one token budget. Every token costs money, adds latency, and competes for the model's attention.
 

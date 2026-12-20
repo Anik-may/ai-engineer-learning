@@ -28,7 +28,7 @@ Three ways to keep it under control, from simplest to best:
 | **Summary + window** | Summarise old turns into one block, keep recent turns raw | Details the summary dropped |
 | **External state** | Keep facts in a state object or file, not in chat text | Nothing, if you write the right fields |
 
-### Summary + window
+### Context compaction (summary + window)
 
 ```python
 from langchain_core.messages import SystemMessage, trim_messages
@@ -105,9 +105,16 @@ Each step gets a small, up-to-date prompt (a few hundred tokens), not 50 steps o
 
 ## Long-context processing
 
-When the input itself is long (contracts, codebases, transcripts):
+Sometimes the input itself is long: a contract, a codebase, a meeting transcript. First check one thing: **does the whole document fit in the context window?**
 
-### 1. If it fits: place it well
+- **Yes, it fits** → send the whole thing, but arrange it well (part 1).
+- **No, it's too big** → split it into pieces (part 2).
+
+### 1. If it fits: send it whole, but arrange it well
+
+Example: a 40-page contract (~30k tokens) and a 200k-token window. It fits, so you can send the whole contract in one call. But *how* you lay out the prompt changes the answer quality. Three rules:
+
+**Rule 1: Document at the top, question at the bottom.**
 
 ```text
 <documents>              ← long material FIRST
@@ -116,12 +123,23 @@ When the input itself is long (contracts, codebases, transcripts):
 </documents>
 
 <instructions>...</instructions>
-<question>...</question> ← question LAST
+<question>What is the notice period?</question>  ← question LAST
 ```
 
-- **Long docs at the top, question at the end.** This consistently improves answers on long inputs.
-- **Tag each document** with id and source so the model can cite and you can check.
-- **Quote first, then answer:** ask the model to copy the relevant passages into `<quotes>` before answering. It is forced to find the evidence, and unsupported claims are easy to spot.
+The model pays most attention to the end of the prompt. If the question comes last, it's fresh when the model starts answering. If it came first, 30k tokens of contract would push it far back, and the model might lose track of what was asked.
+
+**Rule 2: Give each document an id and a source.**
+With `id="1" source="contract.pdf"`, the model can say *"the notice period is 60 days [doc 1]"*, and you can open doc 1 and check it.
+
+**Rule 3: Ask for quotes before the answer.**
+Tell the model: *"First copy the exact sentences that answer the question into `<quotes>`, then answer."*
+
+```text
+<quotes>"Either party may terminate with 60 days' written notice." [doc 1]</quotes>
+Answer: The notice period is 60 days.
+```
+
+This forces the model to find the real text first instead of answering from a vague impression. And if the quotes don't support the answer, you can see it immediately.
 
 ### 2. If it doesn't fit (or fits badly): split it
 
@@ -129,7 +147,7 @@ When the input itself is long (contracts, codebases, transcripts):
 | --- | --- | --- |
 | **Map-reduce** | Process each chunk separately, then combine the partial results | Summaries, extraction across a whole document |
 | **Refine** | Read chunk 1 → draft; read chunk 2 → update draft; … | Order matters (narratives, logs) |
-| **Retrieve** | Index chunks, pull only the relevant ones per question | Many questions over the same corpus (file 03) |
+| **Retrieve** | Index chunks, pull only the relevant ones per question | Many questions over the same corpus |
 
 ```python
 chunks = splitter.split_text(contract)                     # e.g. 4k tokens each
