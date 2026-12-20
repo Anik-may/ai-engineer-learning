@@ -6,7 +6,6 @@ Prompt engineering asks *"how do I word this?"*. Context engineering asks *"what
 | --- | --- | --- |
 | 01 | [Fundamentals](01-fundamentals.md) | Context vs prompt engineering, the window, context layer, sources, MCP |
 | 02 | [State, History and Long Context](02-history-and-long-context.md) | Context rot, history compaction, external state, long documents, caching, budgeting |
-| 03 | [Retrieval and Memory](03-retrieval-and-memory.md) | RAG vs agentic vs JIT retrieval, memory types, LangGraph memory, feedback loops |
 | 04 | [Multi-Agent Context](04-multi-agent-context.md) | Isolation, briefing subagents, sharing patterns |
 | 05 | [Failures, Security, Evaluation](05-failures-security-evaluation.md) | Failure modes, context security, evaluating context separately |
 

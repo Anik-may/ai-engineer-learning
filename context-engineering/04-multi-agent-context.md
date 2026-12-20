@@ -1,26 +1,40 @@
 # Context Engineering 04: Multi-Agent Context Sharing
 
-Roadmap node: **Multi-agent Context Sharing**.
-
 ## Why split context across agents
 
-One agent doing everything fills its own window with noise: 30 file reads, 10 searches, dead ends. **Context isolation** fixes this: each sub-task runs in its **own clean window** and returns only a **short result**.
+**The problem:** when one agent does a big task alone, everything it does stays in its context window. Every file it reads, every search result, every wrong path it tried. After 30 file reads and 10 searches, the window is full of things it no longer needs. That clutter is **noise**: it costs tokens and makes the model worse at the actual task (context rot).
+
+### The fix: context isolation
+
+Give each sub-task to a separate helper agent with its own window.
+
+- The **orchestrator** is the main agent. It holds the goal and the plan, and hands out sub-tasks.
+- A **subagent** is a helper. It starts with an empty window, does the messy work there, and sends back only a short answer. Then its window is deleted.
+
+The noise stays with the subagent. The orchestrator only ever sees the answers.
 
 ```text
-Orchestrator (lean: goal, plan, results)
+Orchestrator (holds: goal, plan, answers)
  ├── Subagent A: "find all callers of charge()"    → returns a 12-line list
  ├── Subagent B: "check test coverage of billing/" → returns a summary
  └── Subagent C: "draft a migration plan"          → returns the plan
 ```
 
-Two benefits:
+Example: Subagent A might read 20 files to find the callers. Those 20 files fill **its** window, not the orchestrator's. The orchestrator gets just the 12-line list.
 
-- **The orchestrator stays lean.** It sees conclusions, not the 50k tokens of exploration behind them.
-- **Damage stays contained.** A subagent that gets confused or poisoned doesn't contaminate the main thread.
+### Why it helps
 
-Cost: multi-agent runs use **several times more tokens** than one agent. Use it when the work really splits into independent parts (parallel research, separate modules), not for a simple linear task.
+- **The main window stays small.** The orchestrator gets a few short answers instead of 50k tokens of searching.
+- **Mistakes stay inside the subagent.** If a subagent gets confused, or reads a file with harmful instructions, that stays in its own window and doesn't affect the main agent.
 
-## Briefing subagents
+### The cost
+
+Multi-agent setups use **several times more tokens** than one agent, because each subagent has its own window to fill.
+
+- **Use it** when the work splits into independent parts: researching several topics at once, or working on separate modules.
+- **Don't use it** for a simple task done in a fixed order, step by step. One agent is cheaper there.
+
+## Giving subagents clear instructions (the "brief")
 
 A subagent knows **only what you put in its brief**. A bad brief is the most common multi-agent failure: the subagent redoes work, goes out of scope, or returns the wrong shape.
 
