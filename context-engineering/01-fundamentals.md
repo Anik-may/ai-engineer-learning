@@ -119,18 +119,3 @@ reply = model.invoke(messages)
 
 For each source ask: **Is it needed? Is it trusted? Is it current? How many tokens is it worth?**
 
-## MCP (Model Context Protocol)
-
-MCP is an open standard for plugging context sources into AI apps. A service is wrapped once as an **MCP server**; any **MCP client** (Claude apps, IDEs, agent frameworks) can connect to it.
-
-A server offers three things, which differ in **who decides to load them**:
-
-| Primitive | What | Who triggers it | Example |
-| --- | --- | --- | --- |
-| **Tools** | Functions with a schema | The model | `search_issues(query)` |
-| **Resources** | Read-only data by URI | Your app | a file, a DB schema |
-| **Prompts** | Reusable templates | The user | a `/review-pr` command |
-
-Context engineering view: MCP makes adding sources easy, which makes **overloading** the window easy too. Every connected server's tool definitions cost tokens on every call, and its results are text you didn't write (see file 05, security). Connect only what the task needs.
-
-Full details: [mcp/](../mcp/) folder in this repo.

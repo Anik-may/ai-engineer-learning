@@ -4,13 +4,15 @@ Roadmap nodes: **State & Historical Context**, **Long-Context Processing**.
 
 ## Context rot: why "just send everything" fails
 
-Bigger windows don't mean the model uses them well. As the window fills:
+The context window is how much text the model *can* read in one call. It is not how much it reads *well*. The model spreads its attention across every token you send, so the more you send, the less attention each part gets. This decline is called **context rot**.
 
-- recall of specific details drops
-- early instructions lose force
-- old material distracts from the current step
+What it looks like as the prompt gets longer:
 
-**Lost in the middle:** models use information at the **start and end** of a long context better than information in the middle.
+- **Details get missed.** A fact the model would find easily in a 2-page prompt (an order ID, a function name) gets overlooked or misquoted in a 200-page one.
+- **Early instructions weaken.** A rule from the system prompt ("never edit tests", "answer in JSON") gets ignored after many turns, because it is now a small part of a large prompt.
+- **Old content gets in the way.** Outdated tool results, abandoned plans, or earlier drafts are still in the prompt, and the model may act on them instead of on the current task.
+
+**Lost in the middle:** position matters too. Models use information at the **start** and **end** of a long prompt reliably, but often miss information placed in the middle.  So put the instructions and the most important material at the edges, not in the middle.
 
 A full 1M-token window usually performs worse than 20k well-chosen tokens. Signs of rot in agents: repeating earlier actions, forgetting early constraints, mixing up files, quality dropping late in a session.
 
@@ -54,20 +56,52 @@ Rules:
 
 ### External state (agents)
 
-For long tasks, keep state **outside** the chat and re-inject only what the current step needs:
+**The problem.** In a long agent task (say, 50 steps of refactoring a codebase), the chat history is where the agent "remembers" things. What was the goal? What's done? Which files did it touch? Once you trim or summarise that history, some of those facts can be lost.
+
+**The idea.** Don't use the chat as the agent's memory. Keep the important facts in a separate, structured object that **your code** owns. Update it after every step. At the start of each step, build a fresh, short prompt from that object instead of re-sending the whole conversation.
+
+The object is just a dictionary with fixed fields:
 
 ```python
 from typing import TypedDict
 
 class TaskState(TypedDict):
-    goal: str
-    plan: list[str]
-    done: list[str]
-    files_changed: list[str]
-    open_questions: list[str]
+    goal: str                  # what we're trying to achieve
+    plan: list[str]            # steps still to do
+    done: list[str]            # steps finished
+    files_changed: list[str]   # what has been touched so far
+    open_questions: list[str]  # things to ask or check
 ```
 
-Same idea as a `progress.md` file that the agent updates. Even if the whole history is wiped, a fresh context can resume from it. LangGraph's state + checkpointer is built for this.
+How it's used in the loop:
+
+```python
+state: TaskState = {
+    "goal": "Move auth from sessions to JWT",
+    "plan": ["update login route", "update middleware", "fix tests"],
+    "done": [], "files_changed": [], "open_questions": [],
+}
+
+while state["plan"]:
+    step = state["plan"][0]
+    prompt = f"""Goal: {state['goal']}
+                 Done so far: {state['done']}
+                 Files changed: {state['files_changed']}
+                 Open questions: {state['open_questions']}
+
+Current step: {step}"""
+    result = run_agent_step(prompt)         # short prompt, no old chat
+
+    state["done"].append(step)              # code updates the state
+    state["plan"].pop(0)
+    state["files_changed"] += result.files_changed
+```
+
+Each step gets a small, up-to-date prompt (a few hundred tokens), not 50 steps of chat. Facts can't be lost to trimming, because they never lived in the chat.
+
+**Same idea, simpler:** a `progress.md` file that the agent reads at the start and rewrites as it goes. If the session crashes or the history is wiped, a new session reads the file and carries on where the old one stopped.
+
+**In LangGraph** this is built in. The graph's *state* is the `TaskState` object, and a *checkpointer* saves it after every node (step), so a run can pause, crash or resume from the last saved point.
 
 ## Long-context processing
 
@@ -107,11 +141,23 @@ answer = reduce_chain.invoke({"partials": "\n\n".join(partials)})
 
 ## Prompt caching
 
-Providers can cache the processed **prefix** of a prompt. If the next call starts with exactly the same tokens, that part is much cheaper and faster.
+On every call, the model reads and processes the whole prompt from the start. But most of the prompt is the same each time: the system prompt, tools and docs are sent again on every turn.
 
-- **Stable first, variable last:** system prompt → tools → examples → big reference docs → history → new message. (The same order as good context design.)
-- **Byte-for-byte identical prefix.** A timestamp or random id near the top breaks the cache for everything after it.
-- **Check it works:** look at the cache-read token counts in the API response.
+
+
+**Prompt caching** lets the provider save its processed version of the start of the prompt (the **prefix**). If the next call starts with exactly the same text, that part is reused: much cheaper and faster.
+
+- **Put stable things first, changing things last.** The cache matches from the start and stops at the first difference; everything after it is processed again at full price. Order: system prompt → tools → examples → big reference docs → history → new message. (The same order as good context design.)
+- **The prefix must match exactly, byte for byte.** "if one single byte not match in context windo then the cache will be broken from that part.
+- **Check that it's working.** The API response reports how many tokens came from the cache (e.g. `cache_read_input_tokens` in Claude's `usage`). If it stays at 0 on later calls, something near the top is changing.
+
+**Is it automatic?** Depends on the provider:
+
+| Provider | Automatic? |
+| --- | --- |
+| OpenAI | Yes, for long prompts (~1024+ tokens) |
+| Google Gemini | Yes on newer models; explicit caches also available |
+| Claude (Anthropic) | **No**: you turn it on with `cache_control` |
 
 ## Context budgeting
 
